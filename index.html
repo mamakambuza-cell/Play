@@ -19,6 +19,8 @@
     padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
   #menu::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); z-index: 1; }
+  #fullscreen-btn { position: absolute; z-index: 3; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); padding: 10px 14px; border: 0; border-radius: 8px; color: #fff; background: rgba(25,25,25,.78); font: 14px Arial, sans-serif; cursor: pointer; }
+  #fullscreen-btn:active { transform: scale(.97); }
   #title { position: relative; z-index: 2; font-size: clamp(28px,6vw,72px); font-weight: normal; color: #ffd700; text-align: center; letter-spacing: 2px; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
   #buttons { position: relative; z-index: 2; width: min(1100px,100%); display: flex; flex-direction: row; justify-content: center; align-items: stretch; gap: clamp(10px,2.5vw,28px); }
   .btn { flex: 1 1 0; min-width: 0; padding: clamp(14px,2.4vh,24px) 12px; font-family: inherit; font-size: clamp(13px,2.1vw,25px); color: #fff; background: rgba(40,40,40,.78); border: none; outline: none; box-shadow: none; border-radius: 10px; cursor: pointer; text-align: center; transition: background .15s ease, transform .05s ease; }
@@ -41,6 +43,7 @@
 </head>
 <body>
 <div id="menu">
+  <button id="fullscreen-btn" type="button">⛶ На весь экран</button>
   <h1 id="title">заводоуковск 1997</h1>
   <div id="buttons">
     <button class="btn" id="btn-play">ИГРАТЬ</button>
@@ -50,6 +53,27 @@
 </div>
 
 <script>
+  const fullscreenButton = document.getElementById("fullscreen-btn");
+  function updateFullscreenButton() {
+    fullscreenButton.textContent = document.fullscreenElement ? "⛶ Выйти из полного экрана" : "⛶ На весь экран";
+  }
+  fullscreenButton.addEventListener("click", async function () {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+      } else {
+        alert("Этот браузер не поддерживает запуск сайта на весь экран. На iPhone откройте меню «Поделиться» и выберите «На экран Домой», затем запустите сайт с иконки.");
+      }
+    } catch (error) {
+      alert("Браузер не разрешил полный экран. Попробуйте открыть сайт в Chrome или добавить его на главный экран.");
+    }
+    updateFullscreenButton();
+  });
+  document.addEventListener("fullscreenchange", updateFullscreenButton);
+
   document.getElementById("btn-play").addEventListener("click", function () {
     console.log("Играть");
     // TODO: переход на экран игры
