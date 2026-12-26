@@ -139,14 +139,15 @@ $("streetAction").onclick=enterStreet;
 function renderWorld(){
  $("worldBg").style.backgroundImage='url("'+["street1.jpg","street2.jpg","street3.jpg"][loc]+'")';
  $("worldApostol").style.left=pos+"%";
- $("worldApostol").style.transform="scaleX("+(held<0?-1:1)+")";
+ $("worldApostol").style.transform="scaleX("+(held>0?-1:1)+")";
 }
-function setDirection(d){held=d;if(d) $("worldApostol").style.transform="scaleX("+(d<0?-1:1)+")"}
+let cutsceneActive=false;
+function setDirection(d){if(cutsceneActive&&!window.returnWalk)return;held=d;if(d) $("worldApostol").style.transform="scaleX("+(d>0?-1:1)+")"}
 function moveStep(){
  if(!held||$("forestCut").style.display==="block")return;
- const speed=.42;pos+=held*speed;
+ const speed=1.05;pos+=held*speed;
  if(pos>104){
-  if(loc===2){pos=100;held=0;beginForestCutscene();return;}
+  if(loc===1){loc=2;pos=0;held=0;renderWorld();beginForestCutscene();return;}
   loc++;pos=-10;
  }else if(pos< -24){
   if(loc===0){pos=-24;held=0;return;}
@@ -155,7 +156,8 @@ function moveStep(){
  renderWorld();
 }
 function attack(){
- const fist=$("fist"),a=$("worldApostol"),dir=held||((a.style.transform.includes("-1"))?-1:1);
+ if(cutsceneActive&&!window.returnWalk)return;
+ const fist=$("fist"),a=$("worldApostol"),dir=held||((a.style.transform.includes("-1"))?1:-1);
  fist.style.display="block";fist.style.left=(dir>0?Math.min(83,pos+12):Math.max(-2,pos-12))+"%";
  fist.style.transform="scaleX("+dir+")";fist.animate([{transform:"translateX(0) scaleX("+dir+")"},{transform:"translateX("+(dir*48)+"px) scaleX("+dir+")"},{transform:"translateX(0) scaleX("+dir+")"}],{duration:420,iterations:1,easing:"steps(10,end)"}).onfinish=()=>fist.style.display="none";
 }
@@ -163,7 +165,8 @@ $("left").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(-1)
 $("right").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(1)});
 ["left","right"].forEach(id=>{const b=$(id);["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>setDirection(0)))});
 $("attack").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
-window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space"||e.button===0)attack()});
+window.addEventListener("keydown",e=>{if(cutsceneActive&&!window.returnWalk)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space")attack()});
+world.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0&&!e.target.closest("button")&&!cutsceneActive)attack()});
 window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
 setInterval(moveStep,1000/24);
 const forestLines=[
@@ -175,7 +178,7 @@ const forestLines=[
  {who:"apostol",text:"да не в пизду мне пора"}
 ];
 function beginForestCutscene(){
- held=0;$("forestCut").style.display="block";$("worldApostol").style.display="none";
+ cutsceneActive=true;held=0;$("controls").style.display="none";$("forestCut").style.display="block";$("worldApostol").style.display="none";
  $("forestApostol").style.transform="translateX(-120%)";
  $("forestApostol").animate([{transform:"translateX(-120%)"},{transform:"translateX(0)"}],{duration:1000,easing:"steps(24,end)",fill:"forwards"});
  cutIndex=0;setTimeout(showForestLine,1100);
@@ -194,6 +197,7 @@ $("forestCut").addEventListener("click",()=>{
  showForestLine();
 });
 function transferItems(){
+ $("tree").style.display="none";
  const m=$("dealMoney"),t=$("dealTree");
  m.style.display="block";t.style.display="block";
  m.animate([{left:"8%",bottom:"38%"},{left:"65%",bottom:"43%"}],{duration:700,easing:"steps(17,end)",fill:"forwards"}).onfinish=()=>{
@@ -206,7 +210,7 @@ function endForestCutscene(){
  $("fade").animate([{opacity:0},{opacity:1}],{duration:500,easing:"steps(12,end)",fill:"forwards"}).onfinish=()=>{
   $("forestCut").style.display="none";$("worldApostol").style.display="block";loc=1;pos=95;renderWorld();
   $("fade").animate([{opacity:1},{opacity:0}],{duration:500,easing:"steps(12,end)",fill:"forwards"});
-  setDirection(-1);window.returnWalk=true;
+  window.returnWalk=true;cutsceneActive=true;held=-1;$("worldApostol").style.transform="scaleX(1)";
  };
 }
 const originalMove=moveStep;
