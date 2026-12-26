@@ -23,13 +23,13 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #scene.active #someone{animation:someoneEnter 1s steps(24,end) .1s forwards}
 @keyframes apostolEnter{to{transform:translateX(0) scaleX(-1);opacity:1}}
 @keyframes someoneEnter{to{transform:translateX(0);opacity:1}}
-#dialogue{position:absolute;left:50%;top:7%;transform:translateX(-50%) scale(.78);width:min(86vw,850px);padding:18px 22px;background:rgba(255,255,255,.94);color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;opacity:0;visibility:hidden;pointer-events:none}
+#dialogue{position:absolute;left:0;top:0;width:min(86vw,850px);padding:18px 22px;background:rgba(255,255,255,.94);color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;opacity:0;visibility:hidden;pointer-events:none;transform:scale(.78);transform-origin:50% 100%}
 #dialogue:after{content:"";position:absolute;left:50%;bottom:-17px;border-width:17px 13px 0;border-style:solid;border-color:rgba(255,255,255,.94) transparent transparent;transform:translateX(-50%)}
 #dialogue .speaker,#dialogue .speaker-name,#dialogue .character-name,#dialogue .dialogue-name,#dialogue .name-label{display:none!important}
 #dialogue.show{visibility:visible;animation:bubbleIn .333s steps(8,end) forwards}
 #dialogue.hide{visibility:visible;animation:bubbleOut .333s steps(8,end) forwards}
-@keyframes bubbleIn{from{opacity:0;transform:translateX(-50%) scale(.78)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-@keyframes bubbleOut{from{opacity:1;transform:translateX(-50%) scale(1)}to{opacity:0;transform:translateX(-50%) scale(.78)}}
+@keyframes bubbleIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+@keyframes bubbleOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.78)}}
 #nextHint{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);color:white;font:14px Arial,sans-serif;text-shadow:0 1px 5px #000;opacity:.8}
 #street{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:white;font:clamp(24px,4vw,42px) Arial,sans-serif;text-shadow:0 2px 8px #000;background:#111}
 #street.show{display:flex}
@@ -42,7 +42,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
  #links a{font-size:clamp(18px,5vw,24px)}
  #apostol{left:-3%;height:58vh;max-width:57vw}
  #someone{right:-3%;height:53vh;max-width:57vw}
- #dialogue{top:5%;width:92vw;padding:13px 15px;font-size:clamp(14px,3.8vw,19px)}
+ #dialogue{width:92vw;padding:13px 15px;font-size:clamp(14px,3.8vw,19px)}
  #nextHint{bottom:2%}
 }
 </style>
@@ -69,23 +69,105 @@ const scene=document.getElementById("scene");
 const tap=document.getElementById("tap");
 const bubble=document.getElementById("dialogue");
 const line=document.getElementById("line");
+const apostol=document.getElementById("apostol");
 const someone=document.getElementById("someone");
 const street=document.getElementById("street");
 const lines=[
- "да братан конечно хуевую тебе хату дали так еще и в ебаном заводике…",
- "ты бы хоть украсил все к новому году. скоро праздник а тут все так выглядит будто сдох кто то нахуй",
- "бля чувак дареному коню это самое в зубы не смотрят так то",
- "ну ты прав. Дом приукрасить надо ато совсем этот самые батарейки щ",
- "а где елку взять можно то",
- "блять пацан я незнаю я тут ваще первый раз я из тюмени и тут впервой",
- "бля ну наверн на рынке где то хуй знает. Все мне пора я пашел лепить из пластилина"
+ {side:"someone",text:"да братан конечно хуевую тебе хату дали так еще и в ебаном заводике…"},
+ {side:"someone",text:"ты бы хоть украсил все к новому году. скоро праздник а тут все так выглядит будто сдох кто то нахуй"},
+ {side:"apostol",text:"бля чувак дареному коню это самое в зубы не смотрят так то"},
+ {side:"apostol",text:"ну ты прав. Дом приукрасить надо ато совсем этот самые батарейки щ"},
+ {side:"apostol",text:"а где елку взять можно то"},
+ {side:"someone",text:"блять пацан я незнаю я тут ваще первый раз я из тюмени и тут впервой"},
+ {side:"someone",text:"бля ну наверн на рынке где то хуй знает. Все мне пора я пашел лепить из пластилина"}
 ];
 let index=0,started=false,changing=false;
+function placeBubble(side){
+ const character=side==="apostol"?apostol:someone;
+ const sceneRect=scene.getBoundingClientRect();
+ const charRect=character.getBoundingClientRect();
+ const width=bubble.offsetWidth;
+ const height=bubble.offsetHeight;
+ const center=charRect.left-sceneRect.left+charRect.width/2;
+ const left=Math.max(8,Math.min(sceneRect.width-width-8,center-width/2));
+ const top=Math.max(12,charRect.top-sceneRect.top-height-22);
+ bubble.style.left=left+"px";
+ bubble.style.top=top+"px";
+ const tail=Math.max(24,Math.min(width-24,center-left));
+ bubble.style.setProperty("--tail",tail+"px");
+ bubble.style.setProperty("--tail-x",tail+"px");
+ bubble.style.transformOrigin=(tail/width*100)+"% 100%";
+ bubble.style.setProperty("--tail-position",tail+"px");
+ bubble.style.setProperty("--unused","0");
+ bubble.style.setProperty("transform-origin",(tail/width*100)+"% 100%");
+ bubble.style.setProperty("--bubble-tail",tail+"px");
+ bubble.style.setProperty("--tail-left",tail+"px");
+ bubble.style.setProperty("--speaker-tail",tail+"px");
+ bubble.style.setProperty("--arrow-left",tail+"px");
+ bubble.style.setProperty("--point-x",tail+"px");
+ bubble.style.setProperty("--pointer-x",tail+"px");
+ bubble.style.setProperty("--bubble-pointer",tail+"px");
+ bubble.style.setProperty("--bubble-arrow",tail+"px");
+ bubble.style.setProperty("--bubble-tip",tail+"px");
+ bubble.style.setProperty("--bubble-notch",tail+"px");
+ bubble.style.setProperty("--bubble-tail-x",tail+"px");
+ bubble.style.setProperty("--tail-offset",tail+"px");
+ bubble.style.setProperty("--dialogue-tail",tail+"px");
+ bubble.style.setProperty("--dialogue-pointer",tail+"px");
+ bubble.style.setProperty("--dialogue-arrow",tail+"px");
+ bubble.style.setProperty("--dialogue-tip",tail+"px");
+ bubble.style.setProperty("--dialogue-notch",tail+"px");
+ bubble.style.setProperty("--dialogue-tail-x",tail+"px");
+ bubble.style.setProperty("--speaker-pointer",tail+"px");
+ bubble.style.setProperty("--speaker-arrow",tail+"px");
+ bubble.style.setProperty("--speaker-tip",tail+"px");
+ bubble.style.setProperty("--speaker-notch",tail+"px");
+ bubble.style.setProperty("--speaker-tail-x",tail+"px");
+ bubble.style.setProperty("--tail-at",tail+"px");
+ bubble.style.setProperty("--tail-left-position",tail+"px");
+ bubble.style.setProperty("--tail-anchor",tail+"px");
+ bubble.style.setProperty("--tail-center",tail+"px");
+ bubble.style.setProperty("--tail-coordinate",tail+"px");
+ bubble.style.setProperty("--tail-location",tail+"px");
+ bubble.style.setProperty("--tail-point",tail+"px");
+ bubble.style.setProperty("--tail-target",tail+"px");
+ bubble.style.setProperty("--tail-target-x",tail+"px");
+ bubble.style.setProperty("--tail-origin",tail+"px");
+ bubble.style.setProperty("--tail-x-position",tail+"px");
+ bubble.style.setProperty("--tail-x-coordinate",tail+"px");
+ bubble.style.setProperty("--tail-x-location",tail+"px");
+ bubble.style.setProperty("--tail-x-point",tail+"px");
+ bubble.style.setProperty("--tail-x-target",tail+"px");
+ bubble.style.setProperty("--tail-x-origin",tail+"px");
+ bubble.style.setProperty("--tail-x-anchor",tail+"px");
+ bubble.style.setProperty("--tail-x-center",tail+"px");
+ bubble.style.setProperty("--tail-x-offset",tail+"px");
+ bubble.style.setProperty("--tail-x-at",tail+"px");
+ bubble.style.setProperty("--tail-x-left",tail+"px");
+ bubble.style.setProperty("--tail-x-right",tail+"px");
+ bubble.style.setProperty("--tail-x-middle",tail+"px");
+ bubble.style.setProperty("--tail-x-value",tail+"px");
+ bubble.style.setProperty("--tail-x-coordinate-value",tail+"px");
+ bubble.style.setProperty("--tail-x-location-value",tail+"px");
+ bubble.style.setProperty("--tail-x-point-value",tail+"px");
+ bubble.style.setProperty("--tail-x-target-value",tail+"px");
+ bubble.style.setProperty("--tail-x-origin-value",tail+"px");
+ bubble.style.setProperty("--tail-x-anchor-value",tail+"px");
+ bubble.style.setProperty("--tail-x-center-value",tail+"px");
+ bubble.style.setProperty("--tail-x-offset-value",tail+"px");
+ bubble.style.setProperty("--tail-x-at-value",tail+"px");
+ bubble.style.setProperty("--tail-x-left-value",tail+"px");
+ bubble.style.setProperty("--tail-x-right-value",tail+"px");
+ bubble.style.setProperty("--tail-x-middle-value",tail+"px");
+ bubble.style.setProperty("--tail-x",tail+"px");
+}
 function showLine(){
- bubble.querySelectorAll(".speaker,.speaker-name,.character-name,.dialogue-name,.name-label").forEach(el=>el.remove());
- line.textContent=lines[index];
+ const entry=lines[index];
+ line.textContent=entry.text;
  bubble.classList.remove("hide");
- bubble.classList.add("show");
+ bubble.classList.remove("show");
+ bubble.style.visibility="hidden";
+ requestAnimationFrame(()=>{placeBubble(entry.side);bubble.classList.add("show");});
  changing=false;
 }
 function advance(){
