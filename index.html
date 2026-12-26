@@ -2,76 +2,107 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
 <title>заводоуковск 1989</title>
 <style>
 *{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;font-family:Arial,Helvetica,sans-serif}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;font-family:Arial,Helvetica,sans-serif;touch-action:none}
 #game{position:fixed;inset:0;overflow:hidden;background:#080808}
-#house{position:absolute;inset:0;background:url("house.png") center center/100% 100% no-repeat}
-#menu{position:absolute;inset:0;z-index:5;background:url("IMG_4313.jpeg") center center/100% 100% no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(7vh,28px)}
+#house{position:absolute;inset:0;background:url("house.png") center/100% 100% no-repeat}
+#menu{position:absolute;inset:0;z-index:20;background:url("IMG_4313.jpeg") center/100% 100% no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(7vh,28px)}
 #links{display:flex;flex-direction:column;align-items:center;gap:18px}
-#links a{color:white;font:24px Arial,Helvetica,sans-serif;text-decoration:none;text-shadow:0 1px 4px #000;cursor:pointer}
+#links a{color:white;font:24px Arial,sans-serif;text-decoration:none;text-shadow:0 1px 4px #000}
 #menu.leaving{animation:menuDrop 2.4s steps(58,end) forwards}
-@keyframes menuDrop{from{transform:translateY(0)}to{transform:translateY(100%)}}
-#scene{position:absolute;inset:0;display:none;overflow:hidden;pointer-events:none}
-.character{position:absolute;bottom:0;width:auto;object-fit:contain;opacity:0}
-#apostol{left:4%;height:min(56vh,56vw);max-height:68%;transform:translateX(-130%) scaleX(-1)}
-#someone{right:4%;height:min(58vh,58vw);max-height:70%;transform:translateX(130%)}
-#scene.active #apostol{animation:apostolEnter 1s steps(24,end) .1s forwards}
-#scene.active #someone{animation:someoneEnter 1s steps(24,end) .1s forwards}
-@keyframes apostolEnter{to{transform:translateX(0) scaleX(-1);opacity:1}}
-@keyframes someoneEnter{to{transform:translateX(0);opacity:1}}
-#dialogue{position:absolute;z-index:4;left:0;top:0;width:min(86vw,850px);padding:18px 22px;background:#f2f2f2;color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;opacity:0;visibility:hidden;pointer-events:none;transform:scale(.78);transform-origin:50% 100%}
-#dialogue:after{content:"";position:absolute;left:var(--tail,50%);bottom:-17px;border-width:17px 13px 0;border-style:solid;border-color:#f2f2f2 transparent transparent;transform:translateX(-50%)}
-#dialogue .speaker,#dialogue .speaker-name,#dialogue .character-name,#dialogue .dialogue-name,#dialogue .name-label{display:none!important}
-#dialogue.show{visibility:visible;animation:bubbleIn .333s steps(8,end) forwards}
-#dialogue.hide{visibility:visible;animation:bubbleOut .333s steps(8,end) forwards}
-@keyframes bubbleIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
-@keyframes bubbleOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.78)}}
-#nextHint{position:absolute;z-index:2;bottom:4%;left:50%;transform:translateX(-50%);color:white;font:14px Arial,sans-serif;text-shadow:0 1px 5px #000;opacity:.8}
-#street{position:absolute;z-index:6;inset:0;display:none;align-items:center;justify-content:center;color:white;font:clamp(24px,4vw,42px) Arial,sans-serif;text-shadow:0 2px 8px #000;background:transparent;pointer-events:none}
-#street.show{display:flex}
-#street span{cursor:pointer;pointer-events:auto}
-#tap{position:absolute;inset:0;z-index:3;display:none;cursor:pointer;pointer-events:auto}
+@keyframes menuDrop{to{transform:translateY(100%)}}
+#intro{position:absolute;inset:0;display:none;overflow:hidden}
+.character{position:absolute;bottom:0;width:auto;object-fit:contain;pointer-events:none}
+#introApostol{left:4%;height:min(56vh,56vw);max-height:68%;transform:translateX(-130%) scaleX(-1);opacity:0}
+#someone{right:4%;height:min(58vh,58vw);max-height:70%;transform:translateX(130%);opacity:0}
+#intro.active #introApostol{animation:enterLeft 1s steps(24,end) .1s forwards}
+#intro.active #someone{animation:enterRight 1s steps(24,end) .1s forwards}
+@keyframes enterLeft{to{transform:translateX(0) scaleX(-1);opacity:1}}
+@keyframes enterRight{to{transform:translateX(0);opacity:1}}
+#bubble{position:absolute;z-index:5;width:min(86vw,850px);padding:18px 22px;background:#f2f2f2;color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;visibility:hidden;opacity:0;transform:scale(.78);pointer-events:none}
+#bubble:after{content:"";position:absolute;left:var(--tail,50%);bottom:-17px;border-width:17px 13px 0;border-style:solid;border-color:#f2f2f2 transparent transparent;transform:translateX(-50%)}
+#bubble.show{visibility:visible;animation:bubbleIn .333s steps(8,end) forwards}
+#bubble.hide{visibility:visible;animation:bubbleOut .333s steps(8,end) forwards}
+@keyframes bubbleIn{to{opacity:1;transform:scale(1)}}
+@keyframes bubbleOut{to{opacity:0;transform:scale(.78)}}
+#hint{position:absolute;z-index:6;bottom:3%;left:50%;transform:translateX(-50%);color:white;font:14px Arial,sans-serif;text-shadow:0 1px 5px #000}
+#tap{position:absolute;inset:0;z-index:4;display:none}
 #tap.active{display:block}
+#streetPrompt{position:absolute;z-index:21;inset:0;display:none;align-items:center;justify-content:center;color:white;font:clamp(24px,4vw,42px) Arial,sans-serif;text-shadow:0 2px 8px #000;pointer-events:none}
+#streetPrompt.show{display:flex}
+#streetPrompt span{pointer-events:auto;cursor:pointer}
+#world{position:absolute;inset:0;display:none;overflow:hidden;background:#111}
+#worldBg{position:absolute;inset:0;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+#worldApostol{position:absolute;z-index:3;bottom:0;left:0;height:min(58vh,68%);max-width:38vw;width:auto;object-fit:contain;transform:scaleX(1);transform-origin:center bottom}
+#fist{position:absolute;z-index:4;bottom:15%;left:0;width:clamp(90px,18vw,220px);height:auto;display:none;pointer-events:none}
+#controls{position:absolute;z-index:8;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 5vw;pointer-events:none}
+.controlGroup{display:flex;gap:12px;pointer-events:auto}
+.ctrl{width:clamp(58px,10vw,78px);height:clamp(58px,10vw,78px);border:1px solid #ffffff55;border-radius:50%;background:#1119;color:white;font:28px Arial;touch-action:none;user-select:none;-webkit-user-select:none}
+#attack{width:clamp(70px,12vw,92px);height:clamp(70px,12vw,92px);font-size:15px}
+#forestCut{position:absolute;z-index:10;inset:0;display:none;overflow:hidden}
+#forestDim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#tokaev{position:absolute;z-index:2;right:13%;bottom:0;height:min(57vh,70%);width:auto;object-fit:contain;transform:scaleX(-1)}
+#tree{position:absolute;z-index:1;right:7%;bottom:0;height:min(44vh,56%);width:auto;object-fit:contain}
+#forestApostol{position:absolute;z-index:3;left:0;bottom:0;height:min(54vh,65%);width:auto;object-fit:contain;transform:translateX(-120%)}
+#dealMoney,#dealTree{position:absolute;z-index:5;width:clamp(45px,9vw,100px);height:auto;display:none;pointer-events:none}
+#dealMoney{left:0;bottom:40%}#dealTree{right:0;bottom:34%;width:clamp(50px,10vw,110px)}
+#fade{position:absolute;z-index:30;inset:0;background:#000;opacity:0;pointer-events:none}
+#redFlash{position:absolute;z-index:40;inset:0;background:#c00000;opacity:0;pointer-events:none}
+#entity{position:absolute;z-index:7;right:-40%;bottom:0;height:min(68vh,82%);width:auto;object-fit:contain;display:none}
+#sound{display:none}
 @media(max-width:600px){
- #menu{padding-bottom:max(6vh,24px)}
- #links{gap:14px}
  #links a{font-size:clamp(18px,5vw,24px)}
- #apostol{left:-2%;height:43vh;max-height:55%;max-width:48vw}
+ #introApostol{left:-2%;height:43vh;max-height:55%;max-width:48vw}
  #someone{right:-2%;height:45vh;max-height:58%;max-width:49vw}
- #dialogue{width:92vw;padding:13px 15px;font-size:clamp(14px,3.8vw,19px)}
- #nextHint{bottom:2%}
+ #bubble{width:92vw;padding:13px 15px;font-size:clamp(14px,3.8vw,19px)}
+ #worldApostol{height:46vh;max-width:52vw}
+ #tokaev{height:49vh;right:7%}
+ #tree{height:35vh;right:2%}
+ #forestApostol{height:46vh}
+ #controls{padding:0 4vw}
 }
 </style>
 </head>
 <body>
 <div id="game">
-  <div id="house"></div>
-  <div id="menu"><nav id="links" aria-label="Главное меню">
-    <a href="#" id="play">ИГРАТЬ</a>
-    <a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a>
-  </nav></div>
-  <section id="scene" aria-label="Кат-сцена">
-    <img id="apostol" class="character" src="apostol.png" alt="">
-    <img id="someone" class="character" src="someone.png" alt="">
-    <div id="dialogue"><span id="line"></span></div>
-    <div id="nextHint">Нажми, чтобы продолжить</div>
-    <div id="tap" aria-label="Следующая реплика"></div>
-  </section>
-  <div id="street"><span id="streetAction">ВЫЙТИ НА УЛИЦУ</span></div>
+ <div id="house"></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav></div>
+ <section id="intro">
+  <img id="introApostol" class="character" src="apostol.png" alt="">
+  <img id="someone" class="character" src="someone.png" alt="">
+  <div id="bubble"><span id="line"></span></div>
+  <div id="hint">Нажми, чтобы продолжить</div><div id="tap"></div>
+ </section>
+ <div id="streetPrompt"><span id="streetAction">ВЫЙТИ НА УЛИЦУ</span></div>
+ <section id="world">
+  <div id="worldBg"></div>
+  <img id="worldApostol" src="apostol.png" alt="">
+  <img id="fist" src="fist.png" alt="">
+  <div id="forestCut">
+   <img id="tree" src="elka.png" alt="">
+   <img id="tokaev" src="tokaev.png" alt="">
+   <img id="forestApostol" src="apostol.png" alt="">
+   <img id="dealMoney" src="money.png" alt="">
+   <img id="dealTree" src="elka.png" alt="">
+   <div id="forestBubble" class="bubble"></div>
+  </div>
+  <img id="entity" src="entity.png" alt="">
+  <div id="controls">
+   <div class="controlGroup"><button class="ctrl" id="left" aria-label="Влево">◀</button><button class="ctrl" id="right" aria-label="Вправо">▶</button></div>
+   <div class="controlGroup"><button class="ctrl" id="attack">АТАКА</button></div>
+  </div>
+ </section>
+ <div id="fade"></div><div id="redFlash"></div>
+ <audio id="sound" src="hurt_alarm.mp4" preload="auto"></audio>
 </div>
 <script>
-const menu=document.getElementById("menu");
-const scene=document.getElementById("scene");
-const tap=document.getElementById("tap");
-const bubble=document.getElementById("dialogue");
-const line=document.getElementById("line");
-const apostol=document.getElementById("apostol");
-const someone=document.getElementById("someone");
-const street=document.getElementById("street");
+const $=id=>document.getElementById(id);
+const menu=$("menu"),intro=$("intro"),tap=$("tap"),bubble=$("bubble"),line=$("line"),streetPrompt=$("streetPrompt"),world=$("world");
+const introApostol=$("introApostol"),someone=$("someone");
 const lines=[
  {side:"someone",text:"да братан конечно хуевую тебе хату дали так еще и в ебаном заводике…"},
  {side:"someone",text:"ты бы хоть украсил все к новому году. скоро праздник а тут все так выглядит будто сдох кто то нахуй"},
@@ -81,64 +112,114 @@ const lines=[
  {side:"someone",text:"блять пацан я незнаю я тут ваще первый раз я из тюмени и тут впервой"},
  {side:"someone",text:"бля ну наверн на рынке где то хуй знает. Все мне пора я пашел лепить из пластилина"}
 ];
-let index=0,started=false,changing=false;
-function placeBubble(side){
- const character=side==="apostol"?apostol:someone;
- const sceneRect=scene.getBoundingClientRect();
- const charRect=character.getBoundingClientRect();
- const width=bubble.offsetWidth;
- const height=bubble.offsetHeight;
- const center=charRect.left-sceneRect.left+charRect.width/2;
- const left=Math.max(8,Math.min(sceneRect.width-width-8,center-width/2));
- const headOffset=charRect.height*(side==="someone"?0.29:0.08);
- const headY=charRect.top-sceneRect.top+headOffset;
- const top=Math.max(8,Math.min(sceneRect.height-height-24,headY-height-16));
- bubble.style.left=left+"px";
- bubble.style.top=top+"px";
- bubble.style.setProperty("--tail",Math.max(24,Math.min(width-24,center-left))+"px");
- bubble.style.transformOrigin="50% 100%";
+let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIndex=0;
+function bubblePlace(el,person,side){
+ const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+ const cx=a.left-g.left+a.width*.5;
+ const left=Math.max(8,Math.min(g.width-w-8,cx-w/2));
+ const headY=a.top-g.top+a.height*(side==="someone"?.25:.12);
+ el.style.left=left+"px";el.style.top=Math.max(8,Math.min(g.height-h-25,headY-h-16))+"px";
+ el.style.setProperty("--tail",Math.max(24,Math.min(w-24,cx-left))+"px");
 }
-function showLine(){
- const entry=lines[index];
- line.textContent=entry.text;
- bubble.classList.remove("hide","show");
- bubble.style.visibility="";
- placeBubble(entry.side);
- bubble.classList.add("show");
- changing=false;
+function showIntroLine(){
+ const l=lines[introIndex];line.textContent=l.text;bubble.className="";bubblePlace(bubble,l.side==="apostol"?introApostol:someone,l.side);bubble.classList.add("show");busy=false;
 }
-function advance(){
- if(!started||changing)return;
- changing=true;
- bubble.classList.remove("show");
- bubble.classList.add("hide");
- setTimeout(()=>{
-   index++;
-   if(index<lines.length){showLine();return;}
-   tap.classList.remove("active");
-   document.getElementById("nextHint").style.display="none";
-   someone.style.animation="someoneLeave 1s steps(24,end) forwards";
-   setTimeout(()=>{street.classList.add("show");},1050);
+function nextIntro(){
+ if(!started||busy)return;busy=true;bubble.classList.remove("show");bubble.classList.add("hide");
+ setTimeout(()=>{introIndex++;if(introIndex<lines.length){showIntroLine();return;}
+ tap.classList.remove("active");$("hint").style.display="none";someone.style.animation="someoneExit 1s steps(24,end) forwards";
+ setTimeout(()=>streetPrompt.classList.add("show"),1050);
  },350);
 }
-const style=document.createElement("style");
-style.textContent="@keyframes someoneLeave{to{transform:translateX(150%);opacity:0}}";
-document.head.appendChild(style);
-function startGame(){
- if(started)return;started=true;
- menu.classList.add("leaving");
- setTimeout(()=>{
-   menu.style.display="none";
-   scene.style.display="block";
-   scene.classList.add("active");
-   tap.classList.add("active");
-   index=0;
-   setTimeout(showLine,1250);
- },2450);
+const kf=document.createElement("style");kf.textContent="@keyframes someoneExit{to{transform:translateX(150%);opacity:0}}";document.head.append(kf);
+function startIntro(){if(started)return;started=true;menu.classList.add("leaving");setTimeout(()=>{menu.style.display="none";intro.style.display="block";intro.classList.add("active");tap.classList.add("active");setTimeout(showIntroLine,1250)},2450)}
+$("play").onclick=e=>{e.preventDefault();startIntro()};tap.onclick=nextIntro;
+function enterStreet(){streetPrompt.classList.remove("show");intro.style.display="none";world.style.display="block";loc=0;pos=0;renderWorld()}
+$("streetAction").onclick=enterStreet;
+function renderWorld(){
+ $("worldBg").style.backgroundImage='url("'+["street1.jpeg","street2.jpeg","street3.jpeg"][loc]+'")';
+ $("worldApostol").style.left=pos+"%";
+ $("worldApostol").style.transform="scaleX("+(held<0?-1:1)+")";
 }
-document.getElementById("play").addEventListener("click",e=>{e.preventDefault();startGame()});
-tap.addEventListener("click",advance);
-document.getElementById("streetAction").addEventListener("click",()=>{});
+function setDirection(d){held=d;if(d) $("worldApostol").style.transform="scaleX("+(d<0?-1:1)+")"}
+function moveStep(){
+ if(!held||$("forestCut").style.display==="block")return;
+ const speed=.42;pos+=held*speed;
+ if(pos>104){
+  if(loc===2){pos=100;held=0;beginForestCutscene();return;}
+  loc++;pos=-10;
+ }else if(pos< -24){
+  if(loc===0){pos=-24;held=0;return;}
+  loc--;pos=104;
+ }
+ renderWorld();
+}
+function attack(){
+ const fist=$("fist"),a=$("worldApostol"),dir=held||((a.style.transform.includes("-1"))?-1:1);
+ fist.style.display="block";fist.style.left=(dir>0?Math.min(83,pos+12):Math.max(-2,pos-12))+"%";
+ fist.style.transform="scaleX("+dir+")";fist.animate([{transform:"translateX(0) scaleX("+dir+")"},{transform:"translateX("+(dir*48)+"px) scaleX("+dir+")"},{transform:"translateX(0) scaleX("+dir+")"}],{duration:420,iterations:1,easing:"steps(10,end)"}).onfinish=()=>fist.style.display="none";
+}
+$("left").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(-1)});
+$("right").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(1)});
+["left","right"].forEach(id=>{const b=$(id);["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>setDirection(0)))});
+$("attack").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
+window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space"||e.button===0)attack()});
+window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
+setInterval(moveStep,1000/24);
+const forestLines=[
+ {who:"apostol",text:"привет брюки мне нужены  елка чтоб тип и топ было поставить в дом и нарядить у вас есть?"},
+ {who:"tokaev",text:"мм… да. Смесь… присутствуют. Кожурки еще можем"},
+ {who:"tokaev",text:"с вас за ель.. мьмьм… пицот. денег"},
+ {who:"apostol",text:"ну давайте хорошо держите бабки"},
+ {who:"tokaev",text:"так так спасибо а цымлянки свежие интересуют ?  и еще есть мясокомбинаты"},
+ {who:"apostol",text:"да не в пизду мне пора"}
+];
+function beginForestCutscene(){
+ held=0;$("forestCut").style.display="block";$("worldApostol").style.display="none";
+ $("forestApostol").style.transform="translateX(-120%)";
+ $("forestApostol").animate([{transform:"translateX(-120%)"},{transform:"translateX(0)"}],{duration:1000,easing:"steps(24,end)",fill:"forwards"});
+ cutIndex=0;setTimeout(showForestLine,1100);
+}
+function showForestLine(){
+ const l=forestLines[cutIndex];
+ const b=$("forestBubble"),p=$(l.who==="apostol"?"forestApostol":"tokaev");
+ b.textContent=l.text;b.style.cssText="position:absolute;z-index:8;max-width:86vw;padding:14px 18px;border:2px solid #222;border-radius:20px;background:#f2f2f2;color:#111;text-align:center;font:clamp(15px,2.2vw,22px)/1.35 Arial;left:5%;top:5%;";
+ const r=p.getBoundingClientRect(),g=$("game").getBoundingClientRect();b.style.left=Math.max(8,Math.min(g.width-b.offsetWidth-8,r.left-g.left+r.width/2-b.offsetWidth/2))+"px";b.style.top=Math.max(8,r.top-g.top-b.offsetHeight-18)+"px";
+}
+$("forestCut").addEventListener("click",()=>{
+ if($("dealMoney").style.display==="block")return;
+ cutIndex++;
+ if(cutIndex===4){showForestLine();transferItems();return;}
+ if(cutIndex>=forestLines.length){endForestCutscene();return;}
+ showForestLine();
+});
+function transferItems(){
+ const m=$("dealMoney"),t=$("dealTree");
+ m.style.display="block";t.style.display="block";
+ m.animate([{left:"8%",bottom:"38%"},{left:"65%",bottom:"43%"}],{duration:700,easing:"steps(17,end)",fill:"forwards"}).onfinish=()=>{
+  t.animate([{right:"5%",bottom:"35%"},{right:"55%",bottom:"38%"}],{duration:700,easing:"steps(17,end)",fill:"forwards"}).onfinish=()=>{
+   setTimeout(()=>{m.animate([{opacity:1},{opacity:0}],{duration:900,fill:"forwards"});t.animate([{opacity:1},{opacity:0}],{duration:900,fill:"forwards"});setTimeout(()=>{m.style.display=t.style.display="none";cutIndex++;showForestLine()},950)},2000);
+  };
+ };
+}
+function endForestCutscene(){
+ $("fade").animate([{opacity:0},{opacity:1}],{duration:500,easing:"steps(12,end)",fill:"forwards"}).onfinish=()=>{
+  $("forestCut").style.display="none";$("worldApostol").style.display="block";loc=1;pos=95;renderWorld();
+  $("fade").animate([{opacity:1},{opacity:0}],{duration:500,easing:"steps(12,end)",fill:"forwards"});
+  setDirection(-1);window.returnWalk=true;
+ };
+}
+const originalMove=moveStep;
+setInterval(()=>{
+ if(window.returnWalk&&loc===0&&pos<=8){held=0;window.returnWalk=false;triggerEntity();}
+},1000/24);
+function triggerEntity(){
+ const ent=$("entity");ent.style.display="block";
+ ent.animate([{right:"-40%"},{right:"25%"}],{duration:1050,easing:"steps(24,end)",fill:"forwards"}).onfinish=()=>{
+  $("redFlash").animate([{opacity:0},{opacity:.95},{opacity:.55},{opacity:1}],{duration:550,easing:"steps(13,end)",fill:"forwards"});
+  $("sound").play().catch(()=>{});
+ };
+}
 </script>
 </body>
 </html>
