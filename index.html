@@ -24,7 +24,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 @keyframes apostolEnter{to{transform:translateX(0) scaleX(-1);opacity:1}}
 @keyframes someoneEnter{to{transform:translateX(0);opacity:1}}
 #dialogue{position:absolute;left:0;top:0;width:min(86vw,850px);padding:18px 22px;background:rgba(255,255,255,.94);color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;opacity:0;visibility:hidden;pointer-events:none;transform:scale(.78);transform-origin:50% 100%}
-#dialogue:after{content:"";position:absolute;left:50%;bottom:-17px;border-width:17px 13px 0;border-style:solid;border-color:rgba(255,255,255,.94) transparent transparent;transform:translateX(-50%)}
+#dialogue:after{content:"";position:absolute;left:var(--tail,50%);bottom:-17px;border-width:17px 13px 0;border-style:solid;border-color:rgba(255,255,255,.94) transparent transparent;transform:translateX(-50%)}
 #dialogue .speaker,#dialogue .speaker-name,#dialogue .character-name,#dialogue .dialogue-name,#dialogue .name-label{display:none!important}
 #dialogue.show{visibility:visible;animation:bubbleIn .333s steps(8,end) forwards}
 #dialogue.hide{visibility:visible;animation:bubbleOut .333s steps(8,end) forwards}
@@ -93,79 +93,13 @@ function placeBubble(side){
  const top=Math.max(12,charRect.top-sceneRect.top-height-22);
  bubble.style.left=left+"px";
  bubble.style.top=top+"px";
- const tail=Math.max(24,Math.min(width-24,center-left));
- bubble.style.setProperty("--tail",tail+"px");
- bubble.style.setProperty("--tail-x",tail+"px");
- bubble.style.transformOrigin=(tail/width*100)+"% 100%";
- bubble.style.setProperty("--tail-position",tail+"px");
- bubble.style.setProperty("--unused","0");
- bubble.style.setProperty("transform-origin",(tail/width*100)+"% 100%");
- bubble.style.setProperty("--bubble-tail",tail+"px");
- bubble.style.setProperty("--tail-left",tail+"px");
- bubble.style.setProperty("--speaker-tail",tail+"px");
- bubble.style.setProperty("--arrow-left",tail+"px");
- bubble.style.setProperty("--point-x",tail+"px");
- bubble.style.setProperty("--pointer-x",tail+"px");
- bubble.style.setProperty("--bubble-pointer",tail+"px");
- bubble.style.setProperty("--bubble-arrow",tail+"px");
- bubble.style.setProperty("--bubble-tip",tail+"px");
- bubble.style.setProperty("--bubble-notch",tail+"px");
- bubble.style.setProperty("--bubble-tail-x",tail+"px");
- bubble.style.setProperty("--tail-offset",tail+"px");
- bubble.style.setProperty("--dialogue-tail",tail+"px");
- bubble.style.setProperty("--dialogue-pointer",tail+"px");
- bubble.style.setProperty("--dialogue-arrow",tail+"px");
- bubble.style.setProperty("--dialogue-tip",tail+"px");
- bubble.style.setProperty("--dialogue-notch",tail+"px");
- bubble.style.setProperty("--dialogue-tail-x",tail+"px");
- bubble.style.setProperty("--speaker-pointer",tail+"px");
- bubble.style.setProperty("--speaker-arrow",tail+"px");
- bubble.style.setProperty("--speaker-tip",tail+"px");
- bubble.style.setProperty("--speaker-notch",tail+"px");
- bubble.style.setProperty("--speaker-tail-x",tail+"px");
- bubble.style.setProperty("--tail-at",tail+"px");
- bubble.style.setProperty("--tail-left-position",tail+"px");
- bubble.style.setProperty("--tail-anchor",tail+"px");
- bubble.style.setProperty("--tail-center",tail+"px");
- bubble.style.setProperty("--tail-coordinate",tail+"px");
- bubble.style.setProperty("--tail-location",tail+"px");
- bubble.style.setProperty("--tail-point",tail+"px");
- bubble.style.setProperty("--tail-target",tail+"px");
- bubble.style.setProperty("--tail-target-x",tail+"px");
- bubble.style.setProperty("--tail-origin",tail+"px");
- bubble.style.setProperty("--tail-x-position",tail+"px");
- bubble.style.setProperty("--tail-x-coordinate",tail+"px");
- bubble.style.setProperty("--tail-x-location",tail+"px");
- bubble.style.setProperty("--tail-x-point",tail+"px");
- bubble.style.setProperty("--tail-x-target",tail+"px");
- bubble.style.setProperty("--tail-x-origin",tail+"px");
- bubble.style.setProperty("--tail-x-anchor",tail+"px");
- bubble.style.setProperty("--tail-x-center",tail+"px");
- bubble.style.setProperty("--tail-x-offset",tail+"px");
- bubble.style.setProperty("--tail-x-at",tail+"px");
- bubble.style.setProperty("--tail-x-left",tail+"px");
- bubble.style.setProperty("--tail-x-right",tail+"px");
- bubble.style.setProperty("--tail-x-middle",tail+"px");
- bubble.style.setProperty("--tail-x-value",tail+"px");
- bubble.style.setProperty("--tail-x-coordinate-value",tail+"px");
- bubble.style.setProperty("--tail-x-location-value",tail+"px");
- bubble.style.setProperty("--tail-x-point-value",tail+"px");
- bubble.style.setProperty("--tail-x-target-value",tail+"px");
- bubble.style.setProperty("--tail-x-origin-value",tail+"px");
- bubble.style.setProperty("--tail-x-anchor-value",tail+"px");
- bubble.style.setProperty("--tail-x-center-value",tail+"px");
- bubble.style.setProperty("--tail-x-offset-value",tail+"px");
- bubble.style.setProperty("--tail-x-at-value",tail+"px");
- bubble.style.setProperty("--tail-x-left-value",tail+"px");
- bubble.style.setProperty("--tail-x-right-value",tail+"px");
- bubble.style.setProperty("--tail-x-middle-value",tail+"px");
- bubble.style.setProperty("--tail-x",tail+"px");
+ bubble.style.setProperty("--tail",Math.max(24,Math.min(width-24,center-left))+"px");
+ bubble.style.transformOrigin="50% 100%";
 }
 function showLine(){
  const entry=lines[index];
  line.textContent=entry.text;
- bubble.classList.remove("hide");
- bubble.classList.remove("show");
+ bubble.classList.remove("hide","show");
  bubble.style.visibility="hidden";
  requestAnimationFrame(()=>{placeBubble(entry.side);bubble.classList.add("show");});
  changing=false;
