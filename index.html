@@ -31,9 +31,9 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 @keyframes bubbleIn{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
 @keyframes bubbleOut{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.78)}}
 #nextHint{position:absolute;z-index:2;bottom:4%;left:50%;transform:translateX(-50%);color:white;font:14px Arial,sans-serif;text-shadow:0 1px 5px #000;opacity:.8}
-#street{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:white;font:clamp(24px,4vw,42px) Arial,sans-serif;text-shadow:0 2px 8px #000;background:#111}
+#street{position:absolute;z-index:6;inset:0;display:none;align-items:center;justify-content:center;color:white;font:clamp(24px,4vw,42px) Arial,sans-serif;text-shadow:0 2px 8px #000;background:transparent;pointer-events:none}
 #street.show{display:flex}
-#street span{cursor:pointer}
+#street span{cursor:pointer;pointer-events:auto}
 #tap{position:absolute;inset:0;z-index:3;display:none;cursor:pointer;pointer-events:auto}
 #tap.active{display:block}
 @media(max-width:600px){
@@ -90,8 +90,6 @@ function placeBubble(side){
  const height=bubble.offsetHeight;
  const center=charRect.left-sceneRect.left+charRect.width/2;
  const left=Math.max(8,Math.min(sceneRect.width-width-8,center-width/2));
- // The source PNGs contain transparent padding above the visible heads.
- // Anchor the bubble to the visible head area, not the top of the image canvas.
  const headOffset=charRect.height*(side==="someone"?0.29:0.08);
  const headY=charRect.top-sceneRect.top+headOffset;
  const top=Math.max(8,Math.min(sceneRect.height-height-24,headY-height-16));
@@ -120,9 +118,7 @@ function advance(){
    tap.classList.remove("active");
    document.getElementById("nextHint").style.display="none";
    someone.style.animation="someoneLeave 1s steps(24,end) forwards";
-   setTimeout(()=>{
-     street.classList.add("show");
-   },1050);
+   setTimeout(()=>{street.classList.add("show");},1050);
  },350);
 }
 const style=document.createElement("style");
