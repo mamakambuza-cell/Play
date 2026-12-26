@@ -19,16 +19,16 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 .character{position:absolute;bottom:0;height:min(78vh,78vw);max-height:82%;width:auto;object-fit:contain;opacity:0}
 #apostol{left:4%;transform:translateX(-130%) scaleX(-1);height:min(78vh,78vw)}
 #someone{right:4%;transform:translateX(130%);height:min(68vh,68vw)}
-#scene.active #apostol{animation:apostolEnter 1.2s steps(29,end) .1s forwards}
-#scene.active #someone{animation:someoneEnter 1.2s steps(29,end) .1s forwards}
+#scene.active #apostol{animation:apostolEnter 1s steps(24,end) .1s forwards}
+#scene.active #someone{animation:someoneEnter 1s steps(24,end) .1s forwards}
 @keyframes apostolEnter{to{transform:translateX(0) scaleX(-1);opacity:1}}
 @keyframes someoneEnter{to{transform:translateX(0);opacity:1}}
-#dialogue{position:absolute;left:50%;top:7%;transform:translateX(-50%) scale(.88);transform-origin:var(--origin,75% 100%);width:min(86vw,850px);padding:18px 22px;background:rgba(255,255,255,.94);color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;opacity:0;visibility:hidden;pointer-events:none}
-#dialogue:after{content:"";position:absolute;left:var(--tail,75%);bottom:-17px;border-width:17px 13px 0;border-style:solid;border-color:rgba(255,255,255,.94) transparent transparent}
-#dialogue.show{visibility:visible;animation:bubbleIn .5s steps(12,end) forwards}
-#dialogue.hide{visibility:visible;animation:bubbleOut .5s steps(12,end) forwards}
-@keyframes bubbleIn{from{opacity:0;transform:translateX(-50%) scale(.88)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-@keyframes bubbleOut{from{opacity:1;transform:translateX(-50%) scale(1)}to{opacity:0;transform:translateX(-50%) scale(.88)}}
+#dialogue{position:absolute;left:50%;top:7%;transform:translateX(-50%) scale(.78);width:min(86vw,850px);padding:18px 22px;background:rgba(255,255,255,.94);color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;opacity:0;visibility:hidden;pointer-events:none}
+#dialogue:after{content:"";position:absolute;left:50%;bottom:-17px;border-width:17px 13px 0;border-style:solid;border-color:rgba(255,255,255,.94) transparent transparent;transform:translateX(-50%)}
+#dialogue.show{visibility:visible;animation:bubbleIn .333s steps(8,end) forwards}
+#dialogue.hide{visibility:visible;animation:bubbleOut .333s steps(8,end) forwards}
+@keyframes bubbleIn{from{opacity:0;transform:translateX(-50%) scale(.78)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes bubbleOut{from{opacity:1;transform:translateX(-50%) scale(1)}to{opacity:0;transform:translateX(-50%) scale(.78)}}
 #nextHint{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);color:white;font:14px Arial,sans-serif;text-shadow:0 1px 5px #000;opacity:.8}
 #street{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:white;font:clamp(24px,4vw,42px) Arial,sans-serif;text-shadow:0 2px 8px #000;background:#111}
 #street.show{display:flex}
@@ -71,19 +71,17 @@ const line=document.getElementById("line");
 const someone=document.getElementById("someone");
 const street=document.getElementById("street");
 const lines=[
- ["someone","да братан конечно хуевую тебе хату дали так еще и в ебаном заводике…"],
- ["someone","ты бы хоть украсил все к новому году. скоро праздник а тут все так выглядит будто сдох кто то нахуй"],
- ["apostol","бля чувак дареному коню это самое в зубы не смотрят так то"],
- ["apostol","ну ты прав. Дом приукрасить надо ато совсем этот самые батарейки щ"],
- ["apostol","а где елку взять можно то"],
- ["someone","блять пацан я незнаю я тут ваще первый раз я из тюмени и тут впервой"],
- ["someone","бля ну наверн на рынке где то хуй знает. Все мне пора я пашел лепить из пластилина"]
+ "да братан конечно хуевую тебе хату дали так еще и в ебаном заводике…",
+ "ты бы хоть украсил все к новому году. скоро праздник а тут все так выглядит будто сдох кто то нахуй",
+ "бля чувак дареному коню это самое в зубы не смотрят так то",
+ "ну ты прав. Дом приукрасить надо ато совсем этот самые батарейки щ",
+ "а где елку взять можно то",
+ "блять пацан я незнаю я тут ваще первый раз я из тюмени и тут впервой",
+ "бля ну наверн на рынке где то хуй знает. Все мне пора я пашел лепить из пластилина"
 ];
 let index=0,started=false,changing=false;
 function showLine(){
- const [who,words]=lines[index];
- line.textContent=words;
- bubble.style.setProperty("--tail",who==="someone"?"76%":"24%");
+ line.textContent=lines[index];
  bubble.classList.remove("hide");
  bubble.classList.add("show");
  changing=false;
@@ -98,14 +96,14 @@ function advance(){
    if(index<lines.length){showLine();return;}
    tap.classList.remove("active");
    document.getElementById("nextHint").style.display="none";
-   someone.style.animation="someoneLeave 1.1s steps(26,end) forwards";
+   someone.style.animation="someoneLeave 1s steps(24,end) forwards";
    someone.style.transform="translateX(0)";
    someone.style.opacity="1";
    setTimeout(()=>{
      scene.style.display="none";
      street.classList.add("show");
-   },1150);
- },510);
+   },1050);
+ },350);
 }
 const style=document.createElement("style");
 style.textContent="@keyframes someoneLeave{to{transform:translateX(150%);opacity:0}}";
