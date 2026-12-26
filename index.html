@@ -142,7 +142,7 @@ function renderWorld(){
  $("worldApostol").style.transform="scaleX("+(held>0?-1:1)+")";
 }
 let cutsceneActive=false;
-function setDirection(d){if(cutsceneActive&&!window.returnWalk)return;held=d;if(d) $("worldApostol").style.transform="scaleX("+(d>0?-1:1)+")"}
+function setDirection(d){if(cutsceneActive)return;held=d;if(d) $("worldApostol").style.transform="scaleX("+(d>0?-1:1)+")"}
 function moveStep(){
  if(!held||$("forestCut").style.display==="block")return;
  const speed=1.05;pos+=held*speed;
@@ -165,7 +165,7 @@ $("left").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(-1)
 $("right").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(1)});
 ["left","right"].forEach(id=>{const b=$(id);["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>setDirection(0)))});
 $("attack").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
-window.addEventListener("keydown",e=>{if(cutsceneActive&&!window.returnWalk)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space")attack()});
+window.addEventListener("keydown",e=>{if(cutsceneActive)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space")attack()});
 world.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0&&!e.target.closest("button")&&!cutsceneActive)attack()});
 window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
 setInterval(moveStep,1000/24);
