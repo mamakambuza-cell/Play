@@ -19,8 +19,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 .character{position:absolute;bottom:0;height:min(78vh,78vw);max-height:82%;width:auto;object-fit:contain;opacity:0}
 #apostol{left:4%;transform:translateX(-130%) scaleX(-1);height:min(78vh,78vw)}
 #someone{right:4%;transform:translateX(130%);height:min(68vh,68vw)}
-#scene.active #apostol{animation:apostolEnter 1.2s ease-out .1s forwards}
-#scene.active #someone{animation:someoneEnter 1.2s ease-out .1s forwards}
+#scene.active #apostol{animation:apostolEnter 1.2s steps(29,end) .1s forwards}
+#scene.active #someone{animation:someoneEnter 1.2s steps(29,end) .1s forwards}
 @keyframes apostolEnter{to{transform:translateX(0) scaleX(-1);opacity:1}}
 @keyframes someoneEnter{to{transform:translateX(0);opacity:1}}
 #dialogue{position:absolute;left:50%;top:7%;transform:translateX(-50%) scale(.88);transform-origin:var(--origin,75% 100%);width:min(86vw,850px);padding:18px 22px;background:rgba(255,255,255,.94);color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;opacity:0;visibility:hidden;pointer-events:none}
@@ -98,7 +98,7 @@ function advance(){
    if(index<lines.length){showLine();return;}
    tap.classList.remove("active");
    document.getElementById("nextHint").style.display="none";
-   someone.style.animation="someoneLeave 1.1s ease-in forwards";
+   someone.style.animation="someoneLeave 1.1s steps(26,end) forwards";
    someone.style.transform="translateX(0)";
    someone.style.opacity="1";
    setTimeout(()=>{
