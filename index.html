@@ -71,7 +71,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.0.2</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.0.3</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -146,7 +146,7 @@ let cutsceneActive=false;
 function setDirection(d){if(cutsceneActive)return;held=d;if(d) $("worldApostol").style.transform="scaleX("+(d>0?-1:1)+")"}
 function moveStep(){
  if(!held||$("forestCut").style.display==="block")return;
- const speed=3.0;pos+=held*speed;
+ const speed=1.5;pos+=held*speed;
  if(pos>104){
   if(loc===1){loc=2;pos=0;held=0;renderWorld();beginForestCutscene();return;}
   loc++;pos=-10;
@@ -220,7 +220,7 @@ setInterval(()=>{
 },1000/24);
 function triggerEntity(){
  const ent=$("entity");ent.style.display="block";
- ent.animate([{right:"-40%"},{right:"25%"}],{duration:1050,easing:"steps(24,end)",fill:"forwards"}).onfinish=()=>{
+ ent.animate([{right:"-40%"},{right:"25%"}],{duration:909,easing:"steps(24,end)",fill:"forwards"}).onfinish=()=>{
   $("redFlash").animate([{opacity:0},{opacity:.95},{opacity:.55},{opacity:1}],{duration:550,easing:"steps(13,end)",fill:"forwards"});
   $("sound").play().catch(()=>{});
  };
