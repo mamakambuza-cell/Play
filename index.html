@@ -16,9 +16,9 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #menu.leaving{animation:menuDrop 2.4s steps(58,end) forwards}
 @keyframes menuDrop{from{transform:translateY(0)}to{transform:translateY(100%)}}
 #scene{position:absolute;inset:0;display:none;overflow:hidden;pointer-events:none}
-.character{position:absolute;bottom:0;height:min(78vh,78vw);max-height:82%;width:auto;object-fit:contain;opacity:0}
-#apostol{left:4%;transform:translateX(-130%) scaleX(-1);height:min(78vh,78vw)}
-#someone{right:4%;transform:translateX(130%);height:min(68vh,68vw)}
+.character{position:absolute;bottom:0;width:auto;object-fit:contain;opacity:0}
+#apostol{left:4%;height:min(56vh,56vw);max-height:68%;transform:translateX(-130%) scaleX(-1)}
+#someone{right:4%;height:min(58vh,58vw);max-height:70%;transform:translateX(130%)}
 #scene.active #apostol{animation:apostolEnter 1s steps(24,end) .1s forwards}
 #scene.active #someone{animation:someoneEnter 1s steps(24,end) .1s forwards}
 @keyframes apostolEnter{to{transform:translateX(0) scaleX(-1);opacity:1}}
@@ -40,8 +40,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
  #menu{padding-bottom:max(6vh,24px)}
  #links{gap:14px}
  #links a{font-size:clamp(18px,5vw,24px)}
- #apostol{left:-3%;height:58vh;max-width:57vw}
- #someone{right:-3%;height:53vh;max-width:57vw}
+ #apostol{left:-2%;height:43vh;max-height:55%;max-width:48vw}
+ #someone{right:-2%;height:45vh;max-height:58%;max-width:49vw}
  #dialogue{width:92vw;padding:13px 15px;font-size:clamp(14px,3.8vw,19px)}
  #nextHint{bottom:2%}
 }
@@ -90,7 +90,11 @@ function placeBubble(side){
  const height=bubble.offsetHeight;
  const center=charRect.left-sceneRect.left+charRect.width/2;
  const left=Math.max(8,Math.min(sceneRect.width-width-8,center-width/2));
- const top=Math.max(12,charRect.top-sceneRect.top-height-22);
+ // The source PNGs contain transparent padding above the visible heads.
+ // Anchor the bubble to the visible head area, not the top of the image canvas.
+ const headOffset=charRect.height*(side==="someone"?0.29:0.08);
+ const headY=charRect.top-sceneRect.top+headOffset;
+ const top=Math.max(8,Math.min(sceneRect.height-height-24,headY-height-16));
  bubble.style.left=left+"px";
  bubble.style.top=top+"px";
  bubble.style.setProperty("--tail",Math.max(24,Math.min(width-24,center-left))+"px");
@@ -116,10 +120,7 @@ function advance(){
    tap.classList.remove("active");
    document.getElementById("nextHint").style.display="none";
    someone.style.animation="someoneLeave 1s steps(24,end) forwards";
-   someone.style.transform="translateX(0)";
-   someone.style.opacity="1";
    setTimeout(()=>{
-     scene.style.display="none";
      street.classList.add("show");
    },1050);
  },350);
