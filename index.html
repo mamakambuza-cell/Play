@@ -17,16 +17,16 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 @keyframes menuDrop{from{transform:translateY(0)}to{transform:translateY(100%)}}
 #scene{position:absolute;inset:0;display:none;overflow:hidden;pointer-events:none}
 .character{position:absolute;bottom:0;height:min(78vh,78vw);max-height:82%;width:auto;object-fit:contain;opacity:0}
-#apostol{left:4%;transform:translateX(-130%);height:min(78vh,78vw)}
+#apostol{left:4%;transform:translateX(-130%) scaleX(-1);height:min(78vh,78vw)}
 #someone{right:4%;transform:translateX(130%);height:min(68vh,68vw)}
 #scene.active #apostol{animation:apostolEnter 1.2s ease-out .1s forwards}
 #scene.active #someone{animation:someoneEnter 1.2s ease-out .1s forwards}
-@keyframes apostolEnter{to{transform:translateX(0);opacity:1}}
+@keyframes apostolEnter{to{transform:translateX(0) scaleX(-1);opacity:1}}
 @keyframes someoneEnter{to{transform:translateX(0);opacity:1}}
 #dialogue{position:absolute;left:50%;top:7%;transform:translateX(-50%) scale(.88);transform-origin:var(--origin,75% 100%);width:min(86vw,850px);padding:18px 22px;background:rgba(255,255,255,.94);color:#111;border:2px solid #222;border-radius:22px;font:clamp(16px,2.4vw,25px)/1.35 Arial,sans-serif;text-align:center;box-shadow:0 5px 20px #0008;opacity:0;visibility:hidden;pointer-events:none}
 #dialogue:after{content:"";position:absolute;left:var(--tail,75%);bottom:-17px;border-width:17px 13px 0;border-style:solid;border-color:rgba(255,255,255,.94) transparent transparent}
-#dialogue.show{visibility:visible;animation:bubbleIn .29s steps(7,end) forwards}
-#dialogue.hide{visibility:visible;animation:bubbleOut .29s steps(7,end) forwards}
+#dialogue.show{visibility:visible;animation:bubbleIn .5s steps(12,end) forwards}
+#dialogue.hide{visibility:visible;animation:bubbleOut .5s steps(12,end) forwards}
 @keyframes bubbleIn{from{opacity:0;transform:translateX(-50%) scale(.88)}to{opacity:1;transform:translateX(-50%) scale(1)}}
 @keyframes bubbleOut{from{opacity:1;transform:translateX(-50%) scale(1)}to{opacity:0;transform:translateX(-50%) scale(.88)}}
 #nextHint{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);color:white;font:14px Arial,sans-serif;text-shadow:0 1px 5px #000;opacity:.8}
@@ -105,7 +105,7 @@ function advance(){
      scene.style.display="none";
      street.classList.add("show");
    },1150);
- },300);
+ },510);
 }
 const style=document.createElement("style");
 style.textContent="@keyframes someoneLeave{to{transform:translateX(150%);opacity:0}}";
