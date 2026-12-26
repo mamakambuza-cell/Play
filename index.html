@@ -137,7 +137,7 @@ $("play").onclick=e=>{e.preventDefault();startIntro()};tap.onclick=nextIntro;
 function enterStreet(){streetPrompt.classList.remove("show");intro.style.display="none";world.style.display="block";loc=0;pos=0;renderWorld()}
 $("streetAction").onclick=enterStreet;
 function renderWorld(){
- $("worldBg").style.backgroundImage='url("'+["street1.jpeg","street2.jpeg","street3.jpeg"][loc]+'")';
+ $("worldBg").style.backgroundImage='url("'+["street1.jpg","street2.jpg","street3.jpg"][loc]+'")';
  $("worldApostol").style.left=pos+"%";
  $("worldApostol").style.transform="scaleX("+(held<0?-1:1)+")";
 }
