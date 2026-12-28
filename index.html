@@ -44,6 +44,11 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 .controlGroup{display:flex;gap:12px;pointer-events:auto}
 .ctrl{width:clamp(58px,10vw,78px);height:clamp(58px,10vw,78px);border:1px solid #ffffff55;border-radius:50%;background:#1119;color:white;font:28px Arial;touch-action:none;user-select:none;-webkit-user-select:none}
 #attack{width:clamp(70px,12vw,92px);height:clamp(70px,12vw,92px);font-size:15px}
+#blinkButton{width:clamp(70px,12vw,92px);height:clamp(70px,12vw,92px);font-size:clamp(11px,2vw,14px);border-radius:16px}
+#blinkHud{position:absolute;z-index:9;top:max(12px,env(safe-area-inset-top));left:12px;width:min(220px,45vw);padding:9px 11px;background:#111c;border:1px solid #ffffff66;color:#fff;font:12px Arial,sans-serif;text-shadow:0 1px 3px #000;display:none}
+#blinkBar{height:8px;margin:6px 0;background:#555;border:1px solid #aaa}
+#blinkFill{height:100%;width:100%;background:#eee;transform-origin:left center}
+#blinkTimer{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 #forestCut{position:absolute;z-index:10;inset:0;display:none;overflow:hidden}
 #forestDim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 #tokaev{position:absolute;z-index:2;right:13%;bottom:0;height:min(45.6vh,56%);width:auto;object-fit:contain;transform:scaleX(-1)}
@@ -80,7 +85,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.3.1</div></div>
+ <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.4.0</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -103,7 +108,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
   <img id="entity" src="entity.png" alt="">
   <div id="controls">
    <div class="controlGroup"><button class="ctrl" id="left" aria-label="Влево">◀</button><button class="ctrl" id="right" aria-label="Вправо">▶</button></div>
-   <div class="controlGroup"><button class="ctrl" id="attack">АТАКА</button></div>
+   <div class="controlGroup"><button class="ctrl" id="attack">АТАКА</button><button class="ctrl" id="blinkButton">МОРГНУТЬ</button></div><div id="blinkHud"><div>МОРГАНИЕ</div><div id="blinkBar"><div id="blinkFill"></div></div><div id="blinkTimer">20</div></div>
   </div>
  </section>
  <section id="chapterScene">
@@ -130,6 +135,7 @@ const lines=[
  {side:"someone",text:"бля ну наверн на рынке где то хуй знает. Все мне пора я пашел лепить из пластилина"}
 ];
 let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIndex=0,basementStage=0;
+let blinkElapsed=0,blinkLast=performance.now(),blinkActive=false,blinkPenalty=0,guyLineIndex=0;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -188,6 +194,8 @@ function moveStep(){
  }
  // Подвал 2 — отдельная сцена ожидания. Апостол не двигается, пока не нажата «Идти».
  if(basementStage===2||basementStage===3){held=0;return;}
+ if(basementStage===4){if(held>0){pos+=held*1.5;if(pos>=12){held=0;basementStage=5;$("worldBg").style.backgroundImage='url("podval3.png")';pos=0;setApostolPosition(1);}}return;}
+ if(basementStage===5){if(held){pos=Math.max(0,Math.min(104,pos+held*1.5));setApostolPosition(held);}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
  const speed=1.5;pos+=held*speed;
@@ -231,7 +239,8 @@ $("left").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(-1)
 $("right").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(1)});
 ["left","right"].forEach(id=>{const b=$(id);["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>setDirection(0)))});
 $("attack").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
-window.addEventListener("keydown",e=>{if(cutsceneActive)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space")attack()});
+$("blinkButton").addEventListener("pointerdown",e=>{e.preventDefault();blinkNow()});
+window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){blinkNow();return;}if(cutsceneActive)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space")attack()});
 world.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0&&!e.target.closest("button")&&!cutsceneActive)attack()});
 window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
 setInterval(moveStep,1000/24);
@@ -411,8 +420,28 @@ $("goDeeper").addEventListener("click",e=>{
   next.style.opacity="0";
   next.style.transition="none";
   basementStage=3;
+  startGuyDialogue();
  },1150);
 });
+const guyLines=[
+ {who:"apostol",text:"эй чювак. как я здесь оказатсч кто ты такой нде моя елка блять что здесь происходит."},
+ {who:"Guy",text:"ээ…? это у меня вопрос ты кто нахуй такой что делаешь на моем заводе по производству пиченья?"},
+ {who:"apostol",text:"как производство пиченья его же снесли по приказу лехи еще в 2026"},
+ {who:"Guy",text:"Вы бредите. Никто ничего не сносил. А насчет вашей ели кажется я знаю чем могу помочь."},
+ {who:"Guy",text:"но в замен на помощь вы должны мне что то."},
+ {who:"apostol",text:"всмысле должны"},
+ {who:"Guy",text:"смотрите я узнаю кто забрал вашу елку. Но взамен я наложу на вас проклятье вы должны будете постоянно моргать."},
+ {who:"Guy",text:"вы будете должны следить за индикатором моргания если вы не будете моргать тогда у вас покраснеют глаза и вы будете плохо видеть."},
+ {who:"Guy",text:"моргайте на букву е если вы с компьютера и на специальную кнопку если с телефона"},
+ {who:"apostol",text:"ну ладно давайте. лишь бы найти кто украл мою елку блять"}
+];
+function startGuyDialogue(){guyLineIndex=0;$("chapterPrompt").style.display="none";$("chapterDialogue").style.display="block";$("chapterDialogue").style.cursor="pointer";$("chapterDialogue").textContent=guyLines[0].who+": "+guyLines[0].text;$("chapterScene").onclick=advanceGuyDialogue;}
+function advanceGuyDialogue(e){if(e&&e.target&&e.target.id==="goDeeper")return;guyLineIndex++;if(guyLineIndex<guyLines.length){$("chapterDialogue").textContent=guyLines[guyLineIndex].who+": "+guyLines[guyLineIndex].text;return;}
+ $("chapterScene").onclick=null;$("chapterDialogue").style.display="none";$("chapterScene").style.display="none";world.style.display="block";$("worldBg").style.backgroundImage='url("guy.png")';$("worldApostol").style.display="block";$("worldApostol").style.filter="none";$("controls").style.display="flex";$("blinkHud").style.display="block";basementStage=4;loc=0;pos=0;held=0;cutsceneActive=false;blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();blinkActive=true;updateBlinkHud();}
+function blinkNow(){if(!blinkActive)return;blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();$("worldBg").style.filter="none";$("worldApostol").style.filter="none";updateBlinkHud();}
+function updateBlinkHud(){const remain=Math.max(0,20-blinkElapsed);$("blinkTimer").textContent=Math.ceil(remain)+" сек";$("blinkFill").style.width=(remain/20*100)+"%";$("blinkFill").style.background=blinkPenalty===0?"#eee":blinkPenalty===1?"#e7b34b":"#d33";}
+setInterval(()=>{if(!blinkActive)return;const now=performance.now();blinkElapsed+=(now-blinkLast)/1000;blinkLast=now;blinkPenalty=blinkElapsed<20?0:1+Math.floor((blinkElapsed-20)/10);const blur=Math.min(18,blinkPenalty*2.2);$("worldBg").style.filter=blur?"blur("+blur+"px)":"none";$("worldApostol").style.filter=blur?"blur("+blur+"px)":"none";updateBlinkHud();},250);
+
 function finishChapterAtGuy(){
  if(basementStage!==2)return;
  basementStage=3;held=0;cutsceneActive=true;
