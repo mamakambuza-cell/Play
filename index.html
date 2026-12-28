@@ -40,8 +40,6 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #worldBg{position:absolute;inset:0;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 #worldApostol{position:absolute;z-index:3;bottom:0;left:0;height:min(46.4vh,54.4%);max-width:30.4vw;width:auto;object-fit:contain;transform:scaleX(1);transform-origin:center bottom}
 #fist{position:absolute;z-index:2;left:0;top:0;width:clamp(72px,14.4vw,176px);height:auto;object-fit:contain;display:none;pointer-events:none;transform-origin:center}
-#testTarget{position:absolute;z-index:2;left:64%;bottom:12%;width:clamp(43px,6.4vw,65.6px);height:clamp(61px,12vh,89.6px);background:#050505;border:2px solid #ddd;display:none;pointer-events:none}
-#testTarget.hit{background:#d00000;border-color:#ffb0b0}
 #controls{position:absolute;z-index:8;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 5vw;pointer-events:none}
 .controlGroup{display:flex;gap:12px;pointer-events:auto}
 .ctrl{width:clamp(58px,10vw,78px);height:clamp(58px,10vw,78px);border:1px solid #ffffff55;border-radius:50%;background:#1119;color:white;font:28px Arial;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -68,12 +66,21 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
  #forestApostol{height:36.8vh}
  #controls{padding:0 4vw}
 }
+
+#chapterScene{position:absolute;z-index:35;inset:0;display:none;overflow:hidden;background:#000 center/100% 100% no-repeat}
+#chapterApostol{position:absolute;left:50%;bottom:0;height:min(43vh,52%);max-width:38vw;width:auto;object-fit:contain;transform:translateX(-50%) scaleX(-1);transform-origin:center bottom}
+#chapterDialogue{position:absolute;z-index:2;left:50%;top:12%;transform:translateX(-50%);width:min(88vw,760px);padding:16px 20px;background:#eee;color:#111;border:2px solid #222;border-radius:18px;text-align:center;font:clamp(16px,2.4vw,24px)/1.35 Arial,sans-serif}
+#chapterPrompt{position:absolute;z-index:3;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,760px);display:none;flex-direction:column;align-items:center;gap:16px;color:#fff;text-align:center;font:clamp(16px,2.6vw,24px)/1.35 Arial,sans-serif;text-shadow:0 2px 6px #000}
+#chapterPrompt button{border:1px solid #ddd;background:#111d;color:#fff;padding:12px 34px;font:20px Arial,sans-serif}
+#chapterDark{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+@media(max-width:600px){#chapterApostol{height:36vh;max-width:52vw}#chapterDialogue{top:8%;width:92vw;padding:13px 15px}}
+
 </style>
 </head>
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.0.9</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.1.0</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -85,7 +92,6 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
   <div id="worldBg"></div>
   <img id="worldApostol" src="apostol.png" alt="">
   <img id="fist" src="fist.png" alt="">
-  <div id="testTarget"></div>
   <div id="testTarget"></div>
   <div id="forestCut">
    <img id="tree" src="elka.png" alt="">
@@ -100,6 +106,12 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
    <div class="controlGroup"><button class="ctrl" id="left" aria-label="Влево">◀</button><button class="ctrl" id="right" aria-label="Вправо">▶</button></div>
    <div class="controlGroup"><button class="ctrl" id="attack">АТАКА</button></div>
   </div>
+ </section>
+ <section id="chapterScene">
+  <img id="chapterApostol" src="apostol.png" alt="">
+  <div id="chapterDialogue">пиздец где я это что такое нахуй… и самое главное где моя елка?</div>
+  <div id="chapterPrompt"><div id="chapterPromptText">из темного коридора слышен кашель. пройти?</div><button id="goDeeper">Идти</button></div>
+  <div id="chapterDark"></div>
  </section>
  <div id="fade"></div><div id="redFlash"></div>
  <audio id="sound" src="hurt_alarm.mp4" preload="auto"></audio>
@@ -117,7 +129,7 @@ const lines=[
  {side:"someone",text:"блять пацан я незнаю я тут ваще первый раз я из тюмени и тут впервой"},
  {side:"someone",text:"бля ну наверн на рынке где то хуй знает. Все мне пора я пашел лепить из пластилина"}
 ];
-let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIndex=0;
+let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIndex=0,basementStage=0;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -145,12 +157,17 @@ function renderWorld(){
  $("worldBg").style.backgroundImage='url("'+["street1.jpg","street2.jpg","street3.jpg"][loc]+'")';
  $("worldApostol").style.left=pos+"%";
  $("worldApostol").style.transform="scaleX("+(held>0?-1:1)+")";
- $("testTarget").style.display=loc===1?"block":"none";
  if($("fist").style.display==="block")positionFist();
 }
 let cutsceneActive=false;
 function setDirection(d){if(cutsceneActive)return;held=d;if(d) $("worldApostol").style.transform="scaleX("+(d>0?-1:1)+")"}
 function moveStep(){
+ if(basementStage===1){
+  if(held){pos=Math.max(0,Math.min(104,pos+held*1.5));$("worldApostol").style.left=pos+"%";}
+  if(pos>=102){held=0;enterBasementHall();}
+  return;
+ }
+ if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
  const speed=1.5;pos+=held*speed;
  if(pos>104){
@@ -186,9 +203,6 @@ function attack(){
  window.punchCheck=setInterval(()=>{
   if(fist.style.display!=="block")return;
   positionFist();
-  if(loc!==1)return;
-  const target=$("testTarget"),fr=fist.getBoundingClientRect(),tr=target.getBoundingClientRect();
-  if(target.style.display!=="none"&&fr.right>tr.left&&fr.left<tr.right&&fr.bottom>tr.top&&fr.top<tr.bottom)target.classList.add("hit");
  },1000/24);
  punch.onfinish=()=>{fist.style.display="none";clearInterval(window.punchCheck);};
 }
@@ -251,10 +265,73 @@ setInterval(()=>{
 function triggerEntity(){
  const ent=$("entity");ent.style.display="block";
  ent.animate([{right:"-40%"},{right:"25%"}],{duration:909,easing:"steps(24,end)",fill:"forwards"}).onfinish=()=>{
-  $("redFlash").animate([{opacity:0},{opacity:.95},{opacity:.55},{opacity:1}],{duration:550,easing:"steps(13,end)",fill:"forwards"});
+  $("redFlash").animate([{opacity:0},{opacity:.95},{opacity:.55},{opacity:1}],{duration:550,easing:"steps(13,end)",fill:"forwards"}).onfinish=()=>setTimeout(beginChapter2,500);
   $("sound").play().catch(()=>{});
  };
 }
+
+function beginChapter2(){
+ $("redFlash").style.opacity="0";
+ $("entity").style.display="none";
+ $("world").style.display="none";
+ $("chapterScene").style.display="block";
+ $("chapterScene").style.backgroundImage='url("podval1.png")';
+ $("chapterApostol").style.display="block";
+ $("chapterDialogue").style.display="block";
+ $("chapterPrompt").style.display="none";
+ $("chapterDark").style.opacity="0";
+ basementStage=1;pos=0;held=0;cutsceneActive=true;
+ $("chapterScene").onclick=finishBasementIntro;
+}
+function finishBasementIntro(e){
+ if(e&&e.target&&e.target.id==="goDeeper")return;
+ $("chapterScene").onclick=null;
+ $("chapterScene").style.display="none";
+ $("world").style.display="block";
+ $("worldBg").style.backgroundImage='url("podval1.png")';
+ $("worldApostol").style.display="block";
+ $("worldApostol").style.left="0%";
+ $("worldApostol").style.transform="scaleX(-1)";
+ $("controls").style.display="flex";
+ cutsceneActive=false;basementStage=1;loc=0;held=0;pos=0;
+}
+function enterBasementHall(){
+ basementStage=2;held=0;cutsceneActive=true;
+ $("worldBg").style.backgroundImage='url("podval2.png")';
+ const a=$("worldApostol");
+ a.style.left="0%";a.style.height="min(46.4vh,54.4%)";
+ a.animate([
+  {left:"0%",transform:"translate(0,0) scale(1)",opacity:1,filter:"brightness(1)"},
+  {left:"42%",transform:"translate(0,-8%) scale(.12)",opacity:.12,filter:"brightness(.12)"}
+ ],{duration:2600,easing:"steps(52,end)",fill:"forwards"}).onfinish=()=>{
+  $("chapterScene").style.display="block";
+  $("chapterScene").style.backgroundImage='url("podval2.png")';
+  $("chapterApostol").style.display="none";
+  $("chapterDialogue").style.display="none";
+  $("chapterPrompt").style.display="flex";
+  $("chapterDark").style.opacity="0";
+ };
+}
+$("goDeeper").addEventListener("click",e=>{
+ e.stopPropagation();
+ $("chapterPrompt").style.display="none";
+ const a=$("worldApostol");
+ $("chapterScene").style.display="none";
+ $("world").style.display="block";
+ $("worldBg").style.backgroundImage='url("podval2.png")';
+ a.style.display="block";
+ a.style.left="42%";
+ a.style.height="min(5.6vh,6.5%)";
+ a.style.transform="scaleX(-1)";
+ a.style.opacity=".12";
+ $("world").style.display="block";
+ $("chapterScene").style.display="block";
+ $("chapterScene").style.backgroundImage='url("podval2.png")';
+ $("chapterApostol").style.display="none";
+ $("chapterPrompt").style.display="none";
+ $("chapterDark").animate([{opacity:0},{opacity:1}],{duration:1800,easing:"steps(36,end)",fill:"forwards"});
+});
+
 </script>
 </body>
 </html>
