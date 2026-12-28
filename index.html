@@ -44,8 +44,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 .controlGroup{display:flex;gap:12px;pointer-events:auto}
 .ctrl{width:clamp(58px,10vw,78px);height:clamp(58px,10vw,78px);border:1px solid #ffffff55;border-radius:50%;background:#1119;color:white;font:28px Arial;touch-action:none;user-select:none;-webkit-user-select:none}
 #attack{width:clamp(70px,12vw,92px);height:clamp(70px,12vw,92px);font-size:15px}
-#blinkButton{width:clamp(70px,12vw,92px);height:clamp(70px,12vw,92px);font-size:clamp(11px,2vw,14px);border-radius:16px}
-#blinkHud{position:absolute;z-index:9;top:max(12px,env(safe-area-inset-top));left:12px;width:min(220px,45vw);padding:9px 11px;background:#111c;border:1px solid #ffffff66;color:#fff;font:12px Arial,sans-serif;text-shadow:0 1px 3px #000;display:none}
+#blinkButton{display:none;width:clamp(70px,12vw,92px);height:clamp(70px,12vw,92px);font-size:clamp(11px,2vw,14px);border-radius:16px}
+#blinkHud{position:fixed;z-index:9;top:max(12px,env(safe-area-inset-top));left:12px;width:min(220px,45vw);padding:9px 11px;background:#111c;border:1px solid #ffffff66;color:#fff;font:12px Arial,sans-serif;text-shadow:0 1px 3px #000;display:none}
 #blinkBar{height:8px;margin:6px 0;background:#555;border:1px solid #aaa}
 #blinkFill{height:100%;width:100%;background:#eee;transform-origin:left center}
 #blinkTimer{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
@@ -437,7 +437,7 @@ const guyLines=[
 ];
 function startGuyDialogue(){guyLineIndex=0;$("chapterPrompt").style.display="none";$("chapterDialogue").style.display="block";$("chapterDialogue").style.cursor="pointer";$("chapterDialogue").textContent=guyLines[0].who+": "+guyLines[0].text;$("chapterScene").onclick=advanceGuyDialogue;}
 function advanceGuyDialogue(e){if(e&&e.target&&e.target.id==="goDeeper")return;guyLineIndex++;if(guyLineIndex<guyLines.length){$("chapterDialogue").textContent=guyLines[guyLineIndex].who+": "+guyLines[guyLineIndex].text;return;}
- $("chapterScene").onclick=null;$("chapterDialogue").style.display="none";$("chapterScene").style.display="none";world.style.display="block";$("worldBg").style.backgroundImage='url("guy.png")';$("worldApostol").style.display="block";$("worldApostol").style.filter="none";$("controls").style.display="flex";$("blinkHud").style.display="block";basementStage=4;loc=0;pos=0;held=0;cutsceneActive=false;blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();blinkActive=true;updateBlinkHud();}
+ $("chapterScene").onclick=null;$("chapterDialogue").style.display="none";$("chapterScene").style.display="none";world.style.display="block";$("worldBg").style.backgroundImage='url("guy.png")';$("worldApostol").style.display="block";$("worldApostol").style.filter="none";$("controls").style.display="flex";$("blinkHud").style.display="block";$("blinkButton").style.display="block";basementStage=4;loc=0;pos=0;held=0;cutsceneActive=false;blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();blinkActive=true;updateBlinkHud();}
 function blinkNow(){if(!blinkActive)return;blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();$("worldBg").style.filter="none";$("worldApostol").style.filter="none";updateBlinkHud();}
 function updateBlinkHud(){const remain=Math.max(0,20-blinkElapsed);$("blinkTimer").textContent=Math.ceil(remain)+" сек";$("blinkFill").style.width=(remain/20*100)+"%";$("blinkFill").style.background=blinkPenalty===0?"#eee":blinkPenalty===1?"#e7b34b":"#d33";}
 setInterval(()=>{if(!blinkActive)return;const now=performance.now();blinkElapsed+=(now-blinkLast)/1000;blinkLast=now;blinkPenalty=blinkElapsed<20?0:1+Math.floor((blinkElapsed-20)/10);const blur=Math.min(18,blinkPenalty*2.2);$("worldBg").style.filter=blur?"blur("+blur+"px)":"none";$("worldApostol").style.filter=blur?"blur("+blur+"px)":"none";updateBlinkHud();},250);
