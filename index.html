@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.2</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.3</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -149,7 +149,21 @@ function nextIntro(){
 }
 const kf=document.createElement("style");kf.textContent="@keyframes someoneExit{to{transform:translateX(150%);opacity:0}}";document.head.append(kf);
 function startIntro(){if(started)return;started=true;menu.classList.add("leaving");setTimeout(()=>{menu.style.display="none";intro.style.display="block";intro.classList.add("active");tap.classList.add("active");setTimeout(showIntroLine,1250)},2450)}
-$("play").onclick=e=>{e.preventDefault();startIntro()};tap.onclick=nextIntro;
+function startDirectBasement(){
+ menu.style.display="none";
+ intro.style.display="none";
+ streetPrompt.classList.remove("show");
+ $("chapterScene").style.display="none";
+ world.style.display="block";
+ $("worldBg").style.backgroundImage='url("podval1.png")';
+ $("worldApostol").style.display="block";
+ $("worldApostol").style.opacity="1";
+ $("worldApostol").style.filter="none";
+ $("controls").style.display="flex";
+ loc=0;pos=0;held=0;basementStage=1;cutsceneActive=false;
+ setApostolPosition(1);
+}
+$("play").onclick=e=>{e.preventDefault();startDirectBasement()};tap.onclick=nextIntro;
 function enterStreet(){streetPrompt.classList.remove("show");intro.style.display="none";world.style.display="block";loc=0;pos=0;renderWorld()}
 $("streetAction").onclick=enterStreet;
 function setApostolPosition(facing){
