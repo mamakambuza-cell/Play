@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.7</div></div>
+ <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.8</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -380,39 +380,36 @@ function fadeSwap(change,after){
 function enterBasementHall(){
  basementStage=2;held=0;cutsceneActive=true;
  const a=$("worldApostol");
- // Мгновенно меняем подвал без fade и без анимации появления.
+ // Подвал 2 задаётся и фону мира, и экрану поверх него — чтобы старый фон не просвечивал.
+ world.style.display="block";
  $("worldBg").style.backgroundImage='url("podval2.png")';
  a.getAnimations().forEach(x=>x.cancel());
  a.style.display="block";
  a.style.height="min(46.4vh,54.4%)";
- a.style.left="0px";
- a.style.transform="translate3d(42vw,0,0) scale(.45) scaleX(-1)";
- a.style.opacity="1";
- a.style.filter="none";
- // Апостол уже стоит в середине коридора; сразу показываем текст и кнопку.
- $("chapterScene").style.backgroundImage="none";
- $("chapterScene").style.backgroundColor="transparent";
+ pos=42;setApostolPosition(-1);
+ a.style.transform="translate3d("+world.clientWidth*.42+"px,0,0) scaleX(-1)";
+ a.style.opacity="1";a.style.filter="none";
+ $("chapterScene").style.backgroundImage='url("podval2.png")';
+ $("chapterScene").style.backgroundColor="#111";
  $("chapterScene").style.display="block";
  $("chapterApostol").style.display="none";
  $("chapterDialogue").style.display="none";
  $("chapterPrompt").style.display="flex";
  $("chapterDark").style.opacity="0";
- cutsceneActive=true;
 }
 $("goDeeper").addEventListener("click",e=>{
- e.stopPropagation();
- $("chapterPrompt").style.display="none";
+ e.preventDefault();e.stopPropagation();
+ menu.style.display="none";intro.style.display="none";
  $("chapterScene").style.display="none";
- $("world").style.display="block";
+ world.style.display="block";
+ $("worldBg").style.backgroundImage='url("podval2.png")';
  const a=$("worldApostol");
  a.getAnimations().forEach(x=>x.cancel());
- a.style.display="block";
- a.style.height="min(46.4vh,54.4%)";
- // Убираем сценический масштаб; дальше Апостол двигается только от управления.
- pos=42;held=0;setApostolPosition(1);
- a.style.opacity="1";
- a.style.filter="none";
- cutsceneActive=false;
+ a.style.display="block";a.style.height="min(46.4vh,54.4%)";
+ pos=42;held=0;setApostolPosition(-1);
+ a.style.opacity="1";a.style.filter="none";
+ $("controls").style.display="flex";
+ basementStage=2;loc=0;cutsceneActive=false;
 });
 function finishChapterAtGuy(){
  if(basementStage!==2)return;
