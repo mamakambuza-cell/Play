@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.1.3</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.1.4</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -259,7 +259,7 @@ function endForestCutscene(){
 }
 const originalMove=moveStep;
 setInterval(()=>{
- if(window.returnWalk&&loc===0&&pos<=8){held=0;window.returnWalk=false;triggerEntity();}
+ if(window.returnWalk&&loc===1&&pos<=8&&!window.entityTriggered){held=0;window.returnWalk=false;window.entityTriggered=true;triggerEntity();}
 },1000/24);
 function triggerEntity(){
  const ent=$("entity");ent.style.display="block";
