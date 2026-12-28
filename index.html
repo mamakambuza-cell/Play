@@ -158,7 +158,7 @@ const lines=[
 let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIndex=0,basementStage=0;
 let blinkElapsed=0,blinkLast=performance.now(),blinkActive=false,blinkPenalty=0,guyLineIndex=0;
 let health=100,lastHealthTick=performance.now(),damageMark=0,crateHits=0,crateTopFalling=false,crateTopLanded=false,crateImpactResolved=false,crateHintTimer=0,dead=false;
-let jumpHeight=0,jumpStarted=0,jumpDuration=900,tamaevX=0,tamaevLastShot=0,enemyShots=[],tamaevActive=false,tamaevHealth=100,tamaevMoveDir=-1,tamaevMovePhase=0;
+let jumpHeight=0,jumpStarted=0,jumpDuration=900,tamaevX=0,tamaevLastShot=0,enemyShots=[],tamaevActive=false,tamaevHealth=250,tamaevMoveDir=-1,tamaevMovePhase=0;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -246,7 +246,7 @@ function enterTamaevRoom(){
  $("worldBg").style.backgroundImage='url("podval4.png")';
  $("worldBg").style.backgroundPosition="center";$("worldBg").style.backgroundSize="285.714% 100%";
  $("worldApostol").style.display="block";setApostolPosition(held||1);updateBasementCamera();$("tamaev").src="tamaev1.png";$("tamaev").style.display="block";
- tamaevX=world.clientWidth*.76;tamaevHealth=100;tamaevMoveDir=-1;tamaevMovePhase=0;$("tamaev").classList.remove("hit");$("tamaev").style.left=tamaevX+"px";$("tamaev").style.right="auto";
+ tamaevX=world.clientWidth*.76;tamaevHealth=250;tamaevMoveDir=-1;tamaevMovePhase=0;$("tamaev").classList.remove("hit");$("tamaev").style.left=tamaevX+"px";$("tamaev").style.right="auto";
  $("projectiles").innerHTML="";enemyShots=[];tamaevLastShot=performance.now()-3600;tamaevActive=true;
 }
 function updateBasementCamera(){
@@ -265,7 +265,7 @@ function updateTamaev(){
  else if(Math.abs(gap)>world.clientWidth*.58)tamaevMoveDir=gap>=0?-1:1;
  tamaevMovePhase+=.045;
  const sidestep=Math.sin(tamaevMovePhase)*1.8;
- const moveSpeed=1.35;
+ const moveSpeed=1.8225;
  tamaevX+=tamaevMoveDir*moveSpeed+sidestep;
  if(tamaevX<world.clientWidth*.06){tamaevX=world.clientWidth*.06;tamaevMoveDir=1;}
  if(tamaevX>world.clientWidth*.88){tamaevX=world.clientWidth*.88;tamaevMoveDir=-1;}
@@ -302,7 +302,7 @@ function fireTamaevShot(facingLeft){
  $("projectiles").appendChild(shot);shot.style.left=startX+"px";shot.style.top=startY+"px";
  enemyShots.push({el:shot,x:startX,y:startY,vx:dx/len*speed,vy:dy/len*speed});
  const audio=$("tamaevShotSound");try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}
- setTimeout(()=>{if(tamaevActive)el.src="tamaev1.png";},430);
+ clearTimeout(el._shootSpriteTimer);el._shootSpriteTimer=setTimeout(()=>{if(tamaevActive)el.src="tamaev1.png";},700);
 }
 function showExplosion(x,y){
  const fx=document.createElement("div");fx.className="explosionFx";$("projectiles").appendChild(fx);
@@ -330,7 +330,8 @@ function attack(){
   if(rectsOverlap(reach,er)){
    tamaevHealth=Math.max(0,tamaevHealth-25);
    enemy.classList.remove("hit");void enemy.offsetWidth;enemy.classList.add("hit");
-   setTimeout(()=>enemy.classList.remove("hit"),560);
+   enemy.style.filter="brightness(0) saturate(100%) invert(14%) sepia(100%) saturate(7000%) hue-rotate(0deg) brightness(115%)";
+   clearTimeout(enemy._hitFlashTimer);enemy._hitFlashTimer=setTimeout(()=>{enemy.classList.remove("hit");enemy.style.filter="";},220);
    if(tamaevHealth===0){tamaevActive=false;enemyShots.forEach(p=>p.el.remove());enemyShots=[];enemy.style.display="none";showExplosion(tamaevX+enemy.offsetWidth*.3,world.clientHeight*.55);}
   }
  }
@@ -364,7 +365,7 @@ window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){blinkNow();r
 world.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0&&!e.target.closest("button")&&!cutsceneActive)attack()});
 window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
 setInterval(moveStep,1000/24);
-setInterval(()=>{if(jumpStarted&&!dead){const t=(performance.now()-jumpStarted)/jumpDuration;if(t>=1){jumpHeight=0;jumpStarted=0;$("worldApostol").classList.remove("jumping");}else{jumpHeight=Math.sin(t*Math.PI)*Math.min(world.clientHeight*.82,($("crateBottom").offsetHeight*1.12+$("worldApostol").offsetHeight*.18)*1.08);setApostolPosition(held||1);}}if(basementStage===6&&!dead)updateTamaev();},1000/24);
+setInterval(()=>{if(jumpStarted&&!dead){const t=(performance.now()-jumpStarted)/jumpDuration;if(t>=1){jumpHeight=0;jumpStarted=0;$("worldApostol").classList.remove("jumping");}else{jumpHeight=Math.sin(t*Math.PI)*world.clientHeight*.50;setApostolPosition(held||1);}}if(basementStage===6&&!dead)updateTamaev();},1000/24);
 const forestLines=[
  {who:"apostol",text:"привет брюки мне нужены  елка чтоб тип и топ было поставить в дом и нарядить у вас есть?"},
  {who:"tokaev",text:"мм… да. Смесь… присутствуют. Кожурки еще можем"},
