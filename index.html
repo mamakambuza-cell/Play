@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.1.7</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.1.8</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -281,20 +281,25 @@ function triggerEntity(){
  const approach=ent.animate([{right:"-40%"},{right:"25%"}],{duration:909,easing:"steps(24,end)",fill:"forwards"});
  approach.onfinish=()=>{
   const flash=$("redFlash");
+  let waking=false;
   flash.style.display="block";
   flash.style.opacity="0";
-  flash.style.pointerEvents="none";
-  const red=flash.animate([{opacity:0},{opacity:.95},{opacity:.55},{opacity:1}],{duration:550,easing:"steps(13,end)",fill:"forwards"});
-  red.onfinish=()=>{
-   flash.style.opacity="1";
-   flash.style.pointerEvents="auto";
-   flash.style.cursor="pointer";
-   flash.onclick=()=>{
-    flash.onclick=null;
-    flash.style.pointerEvents="none";
-    beginChapter2();
-   };
+  flash.style.cursor="pointer";
+  flash.style.touchAction="manipulation";
+  flash.style.pointerEvents="auto";
+  const wake=e=>{
+   if(waking)return;
+   waking=true;
+   if(e){e.preventDefault();e.stopPropagation();}
+   flash.onclick=null;
+   flash.onpointerdown=null;
+   flash.style.pointerEvents="none";
+   beginChapter2();
   };
+  flash.onpointerdown=wake;
+  flash.onclick=wake;
+  const red=flash.animate([{opacity:0},{opacity:.95},{opacity:.55},{opacity:1}],{duration:550,easing:"steps(13,end)",fill:"forwards"});
+  red.onfinish=()=>{flash.style.opacity="1";};
   $("sound").play().catch(()=>{});
  };
 }
