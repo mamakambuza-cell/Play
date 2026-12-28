@@ -99,7 +99,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.5.3</div></div>
+ <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.5.4</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -226,7 +226,7 @@ function moveStep(){
 }
 function playerDamageRect(){const r=$("worldApostol").getBoundingClientRect();return {left:r.left+r.width*.32,right:r.right-r.width*.32,top:r.top+r.height*.18,bottom:r.bottom-r.height*.06};}
 function overlapPercent(a,b){const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));const area=(a.right-a.left)*(a.bottom-a.top);return area>0?(w*h/area)*100:0;}
-function applyCrateImpact(percent){if(crateImpactResolved||percent<=0||dead)return;crateImpactResolved=true;if(percent>=60){die();return;}if(percent>=50){health=Math.max(0,health-85);}else if(percent>=20){health=Math.max(0,health-30);}updateHealthHud();if(health<=0)die();}
+function applyCrateImpact(percent){if(crateImpactResolved||percent<20||dead)return;crateImpactResolved=true;if(percent>=60){die();return;}if(percent>=50){health=Math.max(0,health-85);}else{health=Math.max(0,health-30);}updateHealthHud();if(health<=0)die();}
 function showCrateHint(){const hint=$("crateHint");hint.style.display="block";if(crateHintTimer)clearTimeout(crateHintTimer);crateHintTimer=setTimeout(()=>{hint.style.display="none";},10000);}
 function rectsOverlap(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
 function playerOverlapsSolidCrate(){if($("crates").style.display!=="block")return false;const p=playerDamageRect();for(const id of ["crateBottom","crateTop"]){const el=$(id);if(el.classList.contains("broken")||el.classList.contains("falling"))continue;if(rectsOverlap(p,el.getBoundingClientRect()))return true;}return false;}
@@ -451,7 +451,7 @@ const guyLines=[
  {who:"apostol",text:"эй чювак. как я здесь оказатсч кто ты такой нде моя елка блять что здесь происходит."},
  {who:"Guy",text:"ээ…? это у меня вопрос ты кто нахуй такой что делаешь на моем заводе по производству пиченья?"},
  {who:"apostol",text:"как производство пиченья его же снесли по приказу лехи еще в 2026"},
- {who:"Guy",text:"Вы бредите. Никто ничего не сносил. А насчет вашей ели кажется я знаю чем могу помочь."},
+ {who:"Guy",text:"Вы бредите. Сейчас 1989 год, не несите чушь. Никто ничего не сносил. А насчет вашей ели кажется я знаю чем могу помочь."},
  {who:"Guy",text:"но в замен на помощь вы должны мне что то."},
  {who:"apostol",text:"всмысле должны"},
  {who:"Guy",text:"смотрите я узнаю кто забрал вашу елку. Но взамен я наложу на вас проклятье вы должны будете постоянно моргать."},
@@ -474,8 +474,10 @@ function hitCrate(direction){
  if(dead||crateHits>=6||crateTopFalling&&!crateTopLanded)return;
  const a=$("worldApostol").getBoundingClientRect();
  const c=(crateHits<3?$("crateBottom"):$("crateTop")).getBoundingClientRect();
- const horizontalGap=direction>0?c.left-a.right:a.left-c.right;
- const close=horizontalGap<Math.max(155,a.width*.9)&&horizontalGap>-a.width*.35;
+ // Удар доступен даже если Апостол уже застрял внутри коробки.
+ const horizontalGap=Math.max(0,Math.max(c.left-a.right,a.left-c.right));
+ const verticalOverlap=a.bottom>c.top&&a.top<c.bottom;
+ const close=verticalOverlap&&horizontalGap<=Math.max(190,a.width*1.25);
  if(!close)return;
  playImpactSound();crateHits++;
  if(crateHits===3){
