@@ -72,6 +72,12 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #fade{position:absolute;z-index:50;inset:0;background:#000;opacity:0;pointer-events:none}
 #redFlash{position:absolute;z-index:40;inset:0;background:#c00000;opacity:0;pointer-events:none}
 #entity{position:absolute;z-index:7;right:-40%;bottom:0;height:min(54.4vh,65.6%);width:auto;object-fit:contain;display:none}
+#tamaev{position:absolute;z-index:4;bottom:0;left:0;width:clamp(150px,25vw,300px);height:auto;max-height:58%;object-fit:contain;display:none;pointer-events:none;transform-origin:center bottom}
+#projectiles{position:absolute;z-index:6;inset:0;pointer-events:none;overflow:hidden}
+.enemyShot{position:absolute;width:clamp(34px,6vw,64px);height:auto;object-fit:contain;pointer-events:none}
+.explosionFx{position:absolute;width:clamp(90px,16vw,170px);aspect-ratio:1;background-image:url("взрыв.png");background-repeat:no-repeat;background-size:600% 400%;image-rendering:pixelated;pointer-events:none}
+#jump{font-size:15px}
+#worldApostol.jumping{filter:drop-shadow(0 4px 2px #0008)}
 #sound{display:none}
 @media(max-width:600px){
  #links a,#links button{font-size:clamp(18px,5vw,24px)}
@@ -119,11 +125,11 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
    <img id="dealTree" src="elka.png" alt="">
    <div id="forestBubble" class="bubble"></div>
   </div>
-  <img id="entity" src="entity.png" alt="">
+  <img id="entity" src="entity.png" alt=""><img id="tamaev" src="tamaev1.png" alt=""><div id="projectiles"></div>
   <div id="crates"><div id="crateTop" class="crate"></div><div id="crateBottom" class="crate"></div></div><div id="crateHint">бляя каробки.. надо их розьебать как то.</div>
   <div id="controls">
    <div class="controlGroup"><button class="ctrl" id="left" aria-label="Влево">◀</button><button class="ctrl" id="right" aria-label="Вправо">▶</button></div>
-   <div class="controlGroup"><button class="ctrl" id="attack">АТАКА</button><button class="ctrl" id="blinkButton">МОРГНУТЬ</button></div><div id="blinkHud"><div>МОРГАНИЕ</div><div id="blinkBar"><div id="blinkFill"></div></div><div id="blinkTimer">20</div></div><div id="healthHud"><div>ЗДОРОВЬЕ</div><div id="healthBar"><div id="healthFill"></div></div><div id="healthValue">100 / 100</div></div>
+   <div class="controlGroup"><button class="ctrl" id="jump">ПРЫЖОК</button><button class="ctrl" id="attack">АТАКА</button><button class="ctrl" id="blinkButton">МОРГНУТЬ</button></div><div id="blinkHud"><div>МОРГАНИЕ</div><div id="blinkBar"><div id="blinkFill"></div></div><div id="blinkTimer">20</div></div><div id="healthHud"><div>ЗДОРОВЬЕ</div><div id="healthBar"><div id="healthFill"></div></div><div id="healthValue">100 / 100</div></div>
   </div>
  </section>
  <section id="chapterScene">
@@ -134,7 +140,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
   <div id="chapterDark"></div>
  </section>
  <div id="fade"></div><div id="redFlash"></div><div id="deadScreen"><div>ВЫ УМЕРЛИ</div><button id="restartGame">НАЧАТЬ ЗАНОВО</button></div>
- <audio id="sound" src="hurt_alarm.mp4" preload="auto"></audio>
+ <audio id="sound" src="hurt_alarm.mp4" preload="auto"></audio><audio id="jumpSound" src="jump.mp3" preload="auto"></audio><audio id="tamaevShotSound" src="tamaev_shot.mp3" preload="auto"></audio><audio id="explosionSound" src="vzryv.mp3" preload="auto"></audio>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -152,6 +158,7 @@ const lines=[
 let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIndex=0,basementStage=0;
 let blinkElapsed=0,blinkLast=performance.now(),blinkActive=false,blinkPenalty=0,guyLineIndex=0;
 let health=100,lastHealthTick=performance.now(),damageMark=0,crateHits=0,crateTopFalling=false,crateTopLanded=false,crateImpactResolved=false,crateHintTimer=0,dead=false;
+let jumpHeight=0,jumpStarted=0,jumpDuration=560,tamaevX=0,tamaevLastShot=0,enemyShots=[],tamaevActive=false;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -193,7 +200,7 @@ function setApostolPosition(facing){
  const a=$("worldApostol");
  const x=world.clientWidth*pos/100;
  a.style.left="0px";
- a.style.transform="translate3d("+x+"px,0,0) scaleX("+(facing>0?-1:1)+")";
+ a.style.transform="translate3d("+x+"px,"+(-jumpHeight)+"px,0) scaleX("+(facing>0?-1:1)+")";
 }
 function renderWorld(){
  $("worldBg").style.backgroundImage='url("'+["street1.jpg","street2.jpg","street3.jpg"][loc]+'")';
@@ -211,7 +218,8 @@ function moveStep(){
  // Подвал 2 — отдельная сцена ожидания. Апостол не двигается, пока не нажата «Идти».
  if(basementStage===2||basementStage===3){held=0;return;}
  if(basementStage===4){if(held>0){pos=Math.min(100,pos+held*.65);setApostolPosition(held);if(pos>=96){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
- if(basementStage===5){if(held&&!dead){const old=pos;pos=Math.max(0,Math.min(104,pos+held*1.5));setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;}}return;}
+ if(basementStage===5){if(held&&!dead){const old=pos;pos=Math.max(0,Math.min(104,pos+held*1.5));setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;return;}if(crateHits>=6&&pos>=96){held=0;basementStage=6;pos=0;enterTamaevRoom();}}return;}
+ if(basementStage===6){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
  const speed=1.5;pos+=held*speed;
@@ -228,6 +236,61 @@ function playerDamageRect(){const r=$("worldApostol").getBoundingClientRect();re
 function overlapPercent(a,b){const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));const area=(a.right-a.left)*(a.bottom-a.top);return area>0?(w*h/area)*100:0;}
 function applyCrateImpact(percent){if(crateImpactResolved||percent<20||dead)return;crateImpactResolved=true;if(percent>=60){die();return;}if(percent>=50){health=Math.max(0,health-85);}else{health=Math.max(0,health-30);}updateHealthHud();if(health<=0)die();}
 function showCrateHint(){const hint=$("crateHint");hint.style.display="block";if(crateHintTimer)clearTimeout(crateHintTimer);crateHintTimer=setTimeout(()=>{hint.style.display="none";},10000);}
+function jump(){
+ if(dead||jumpStarted||!world||world.style.display==="none")return;
+ jumpStarted=performance.now();jumpHeight=1;$("worldApostol").classList.add("jumping");
+ const audio=$("jumpSound");try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}
+}
+function enterTamaevRoom(){
+ $("crates").style.display="none";$("crateHint").style.display="none";
+ $("worldBg").style.backgroundImage='url("podval4.png")';
+ $("worldBg").style.backgroundPosition="center";$("worldBg").style.backgroundSize="100% 100%";
+ $("worldApostol").style.display="block";$("tamaev").src="tamaev1.png";$("tamaev").style.display="block";
+ tamaevX=world.clientWidth*.76;$("tamaev").style.left=tamaevX+"px";$("tamaev").style.right="auto";
+ $("projectiles").innerHTML="";enemyShots=[];tamaevLastShot=performance.now()+1200;tamaevActive=true;
+}
+function updateTamaev(){
+ const el=$("tamaev");if(!tamaevActive||el.style.display==="none")return;
+ const playerX=world.clientWidth*pos/100;
+ const target=playerX+world.clientWidth*.42;
+ const delta=target-tamaevX;
+ // Тамаев медленнее Апостола и старается сохранять дистанцию для выстрела.
+ tamaevX+=Math.max(-.72,Math.min(.72,delta*.012));
+ tamaevX=Math.max(0,Math.min(world.clientWidth-el.offsetWidth,tamaevX));
+ el.style.left=tamaevX+"px";
+ const facingLeft=tamaevX>playerX;
+ el.style.transform="scaleX("+(facingLeft?-1:1)+")";
+ const now=performance.now();
+ if(now-tamaevLastShot>=3600){tamaevLastShot=now;fireTamaevShot(facingLeft);}
+ for(let i=enemyShots.length-1;i>=0;i--){
+  const p=enemyShots[i];p.x+=p.vx;p.y+=p.vy;p.el.style.left=p.x+"px";p.el.style.top=p.y+"px";
+  const pr=p.el.getBoundingClientRect(),ar=playerDamageRect();
+  if(rectsOverlap(pr,ar)){p.el.remove();enemyShots.splice(i,1);health=Math.max(0,health-18);updateHealthHud();showExplosion(p.x,p.y);if(health<=0)die();continue;}
+  if(p.x<-100||p.x>world.clientWidth+100||p.y<-100||p.y>world.clientHeight+100){p.el.remove();enemyShots.splice(i,1);}
+ }
+}
+function fireTamaevShot(facingLeft){
+ const el=$("tamaev");el.src="tamaev2.png";
+ const wr=world.getBoundingClientRect(),er=el.getBoundingClientRect();
+ const shot=document.createElement("img");shot.className="enemyShot";shot.src="snaryad.png";
+ const startX=facingLeft?tamaevX+er.width*.16:tamaevX+er.width*.82;
+ const startY=Math.max(0,er.top-wr.top+er.height*.48);
+ const player=$("worldApostol").getBoundingClientRect();
+ const targetX=player.left-wr.left+player.width*.5,targetY=player.top-wr.top+player.height*.48;
+ const dx=targetX-startX,dy=targetY-startY,len=Math.max(1,Math.hypot(dx,dy));
+ const speed=5.2;
+ $("projectiles").appendChild(shot);shot.style.left=startX+"px";shot.style.top=startY+"px";
+ enemyShots.push({el:shot,x:startX,y:startY,vx:dx/len*speed,vy:dy/len*speed});
+ const audio=$("tamaevShotSound");try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}
+ setTimeout(()=>{if(tamaevActive)el.src="tamaev1.png";},430);
+}
+function showExplosion(x,y){
+ const fx=document.createElement("div");fx.className="explosionFx";$("projectiles").appendChild(fx);
+ fx.style.left=(x-55)+"px";fx.style.top=(y-55)+"px";
+ const audio=$("explosionSound");try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}
+ let frame=0;const timer=setInterval(()=>{const col=frame%6,row=Math.floor(frame/6);fx.style.backgroundPosition=(col/5*100)+"% "+(row/3*100)+"%";frame++;if(frame>=24){clearInterval(timer);fx.remove();}},48);
+}
+
 function rectsOverlap(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
 function playerOverlapsSolidCrate(){if($("crates").style.display!=="block")return false;const p=playerDamageRect();for(const id of ["crateBottom","crateTop"]){const el=$(id);if(el.classList.contains("broken")||el.classList.contains("falling"))continue;if(rectsOverlap(p,el.getBoundingClientRect()))return true;}return false;}
 function positionFist(){
@@ -263,11 +326,13 @@ $("left").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(-1)
 $("right").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(1)});
 ["left","right"].forEach(id=>{const b=$(id);["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>setDirection(0)))});
 $("attack").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
+$("jump").addEventListener("pointerdown",e=>{e.preventDefault();jump()});
 $("blinkButton").addEventListener("pointerdown",e=>{e.preventDefault();blinkNow()});
-window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){blinkNow();return;}if(cutsceneActive)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space")attack()});
+window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){blinkNow();return;}if(cutsceneActive)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space"){e.preventDefault();if(basementStage===6)attack();else jump();}if(e.key.toLowerCase()==="f")attack()});
 world.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0&&!e.target.closest("button")&&!cutsceneActive)attack()});
 window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
 setInterval(moveStep,1000/24);
+setInterval(()=>{if(jumpStarted&&!dead){const t=(performance.now()-jumpStarted)/jumpDuration;if(t>=1){jumpHeight=0;jumpStarted=0;$("worldApostol").classList.remove("jumping");}else{jumpHeight=Math.sin(t*Math.PI)*Math.min(112,world.clientHeight*.19);setApostolPosition(held||1);}}if(basementStage===6&&!dead)updateTamaev();},1000/24);
 const forestLines=[
  {who:"apostol",text:"привет брюки мне нужены  елка чтоб тип и топ было поставить в дом и нарядить у вас есть?"},
  {who:"tokaev",text:"мм… да. Смесь… присутствуют. Кожурки еще можем"},
