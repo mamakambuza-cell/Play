@@ -51,7 +51,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #forestApostol{position:absolute;z-index:3;left:0;bottom:0;height:min(43.2vh,52%);width:auto;object-fit:contain;transform:translateX(-120%)}
 #dealMoney,#dealTree{position:absolute;z-index:5;width:clamp(36px,7.2vw,80px);height:auto;display:none;pointer-events:none}
 #dealMoney{left:0;bottom:40%}#dealTree{right:0;bottom:34%;width:clamp(40px,8vw,88px)}
-#fade{position:absolute;z-index:30;inset:0;background:#000;opacity:0;pointer-events:none}
+#fade{position:absolute;z-index:50;inset:0;background:#000;opacity:0;pointer-events:none}
 #redFlash{position:absolute;z-index:40;inset:0;background:#c00000;opacity:0;pointer-events:none}
 #entity{position:absolute;z-index:7;right:-40%;bottom:0;height:min(54.4vh,65.6%);width:auto;object-fit:contain;display:none}
 #sound{display:none}
@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.1.9</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.0</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -161,9 +161,9 @@ function renderWorld(){
 let cutsceneActive=false;
 function setDirection(d){if(cutsceneActive)return;held=d;if(d) $("worldApostol").style.transform="scaleX("+(d>0?-1:1)+")"}
 function moveStep(){
- if(basementStage===1){
+ if(basementStage===1 || basementStage===2){
   if(held){pos=Math.max(0,Math.min(104,pos+held*1.5));$("worldApostol").style.left=pos+"%";}
-  if(pos>=102){held=0;enterBasementHall();}
+  if(pos>=102){held=0;if(basementStage===1)enterBasementHall();else finishChapterAtGuy();}
   return;
  }
  if(basementStage!==0)return;
@@ -337,40 +337,43 @@ function finishBasementIntro(e){
 }
 function enterBasementHall(){
  basementStage=2;held=0;cutsceneActive=true;
- $("worldBg").style.backgroundImage='url("podval2.png")';
- const a=$("worldApostol");
- a.style.left="0%";a.style.height="min(46.4vh,54.4%)";
- a.animate([
-  {left:"0%",transform:"translate(0,0) scale(1)",opacity:1,filter:"brightness(1)"},
-  {left:"42%",transform:"translate(0,-8%) scale(.12)",opacity:.12,filter:"brightness(.12)"}
- ],{duration:2600,easing:"steps(52,end)",fill:"forwards"}).onfinish=()=>{
-  $("chapterScene").style.display="block";
-  $("chapterScene").style.backgroundImage='url("podval2.png")';
-  $("chapterApostol").style.display="none";
-  $("chapterDialogue").style.display="none";
-  $("chapterPrompt").style.display="flex";
-  $("chapterDark").style.opacity="0";
+ const fade=$("fade");
+ fade.style.display="block";fade.getAnimations().forEach(a=>a.cancel());fade.style.opacity="0";
+ fade.animate([{opacity:0},{opacity:1}],{duration:650,easing:"ease-in"}).onfinish=()=>{
+  $("worldBg").style.backgroundImage='url("podval2.png")';
+  const a=$("worldApostol");a.style.left="0%";a.style.height="min(46.4vh,54.4%)";
+  a.style.transform="scaleX(-1)";a.style.opacity="1";a.style.filter="brightness(1)";
+  a.animate([{left:"0%",transform:"translate(0,0) scale(1)",opacity:1,filter:"brightness(1)"},{left:"42%",transform:"translate(0,-8%) scale(.12)",opacity:.12,filter:"brightness(.12)"}],{duration:1900,easing:"steps(38,end)",fill:"forwards"}).onfinish=()=>{
+   $("chapterScene").style.display="block";$("chapterScene").style.backgroundImage='url("podval2.png")';
+   $("chapterApostol").style.display="none";$("chapterDialogue").style.display="none";$("chapterPrompt").style.display="flex";$("chapterDark").style.opacity="0";
+   fade.animate([{opacity:1},{opacity:0}],{duration:650,easing:"ease-out"}).onfinish=()=>{fade.style.display="none";};
+  };
  };
 }
 $("goDeeper").addEventListener("click",e=>{
- e.stopPropagation();
- $("chapterPrompt").style.display="none";
- const a=$("worldApostol");
- $("chapterScene").style.display="none";
- $("world").style.display="block";
- $("worldBg").style.backgroundImage='url("podval2.png")';
- a.style.display="block";
- a.style.left="42%";
- a.style.height="min(5.6vh,6.5%)";
- a.style.transform="scaleX(-1)";
- a.style.opacity=".12";
- $("world").style.display="block";
- $("chapterScene").style.display="block";
- $("chapterScene").style.backgroundImage='url("podval2.png")';
- $("chapterApostol").style.display="none";
- $("chapterPrompt").style.display="none";
- $("chapterDark").animate([{opacity:0},{opacity:1}],{duration:1800,easing:"steps(36,end)",fill:"forwards"});
+ e.stopPropagation();$("chapterPrompt").style.display="none";
+ const fade=$("fade"),a=$("worldApostol");
+ fade.style.display="block";fade.getAnimations().forEach(x=>x.cancel());fade.style.opacity="0";
+ fade.animate([{opacity:0},{opacity:1}],{duration:700,easing:"ease-in"}).onfinish=()=>{
+  $("chapterScene").style.display="none";$("world").style.display="block";
+  $("worldBg").style.backgroundImage='url("podval2.png")';
+  a.getAnimations().forEach(x=>x.cancel());a.style.display="block";a.style.left="42%";
+  a.style.height="min(5.6vh,6.5%)";a.style.transform="scaleX(-1)";a.style.opacity=".12";a.style.filter="brightness(.12)";
+  pos=42;held=0;basementStage=2;cutsceneActive=false;
+  fade.animate([{opacity:1},{opacity:0}],{duration:900,easing:"ease-out"}).onfinish=()=>{fade.style.display="none";};
+ };
 });
+function finishChapterAtGuy(){
+ if(basementStage!==2)return;
+ basementStage=3;held=0;cutsceneActive=true;
+ const fade=$("fade");fade.style.display="block";fade.getAnimations().forEach(x=>x.cancel());fade.style.opacity="0";
+ fade.animate([{opacity:0},{opacity:1}],{duration:800,easing:"ease-in"}).onfinish=()=>{
+  $("world").style.display="none";$("chapterScene").style.display="block";
+  $("chapterScene").style.backgroundImage='url("guy.png")';
+  $("chapterApostol").style.display="none";$("chapterDialogue").style.display="none";$("chapterPrompt").style.display="none";$("chapterDark").style.opacity="0";
+  fade.animate([{opacity:1},{opacity:0}],{duration:1000,easing:"ease-out"}).onfinish=()=>{fade.style.display="none";};
+ };
+}
 
 </script>
 </body>
