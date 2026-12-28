@@ -73,19 +73,19 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 }
 
 #chapterScene{position:absolute;z-index:35;inset:0;display:none;overflow:hidden;background:#000 center/100% 100% no-repeat}#chapterNextBg{position:absolute;z-index:2;inset:0;background:#000 center/100% 100% no-repeat;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
-#chapterApostol{position:absolute;z-index:1;left:50%;bottom:0;height:min(43vh,52%);max-width:38vw;width:auto;object-fit:contain;transform:translateX(-50%) scaleX(-1);transform-origin:center bottom}
-#chapterDialogue{position:absolute;z-index:2;left:50%;top:12%;transform:translateX(-50%);width:min(88vw,760px);padding:16px 20px;background:#eee;color:#111;border:2px solid #222;border-radius:18px;text-align:center;font:clamp(16px,2.4vw,24px)/1.35 Arial,sans-serif}
+#chapterApostol{position:absolute;z-index:1;left:3%;bottom:0;height:min(39vh,48%);max-width:38vw;width:auto;object-fit:contain;transform:scaleX(-1);transform-origin:center bottom}
+#chapterDialogue{position:absolute;z-index:4;left:50%;top:10%;transform:translateX(-50%);width:min(76vw,650px);padding:14px 18px;background:#eee;color:#111;border:2px solid #222;border-radius:18px;text-align:center;font:clamp(16px,2.4vw,24px)/1.35 Arial,sans-serif;box-shadow:0 4px 16px #0008;pointer-events:none}#chapterDialogue.apostolLine{left:3%;top:auto;bottom:43%;transform:none;width:min(66vw,560px)}#chapterDialogue.guyLine{left:auto;right:3%;top:10%;transform:none;width:min(70vw,620px)}
 #chapterPrompt{position:absolute;z-index:3;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,760px);display:none;flex-direction:column;align-items:center;gap:16px;color:#fff;text-align:center;font:clamp(16px,2.6vw,24px)/1.35 Arial,sans-serif;text-shadow:0 2px 6px #000}
 #chapterPrompt button{border:1px solid #ddd;background:#111d;color:#fff;padding:12px 34px;font:20px Arial,sans-serif}
-#chapterDark{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
-@media(max-width:600px){#chapterApostol{height:36vh;max-width:52vw}#chapterDialogue{top:8%;width:92vw;padding:13px 15px}}
+#chapterDark{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}#blinkOverlay{position:absolute;z-index:60;inset:0;display:none;overflow:hidden;pointer-events:none}#blinkOverlay div{position:absolute;left:0;width:100%;height:52%;background:#000;transform:scaleY(0)}#blinkOverlay div:first-child{top:0;transform-origin:top}#blinkOverlay div:last-child{bottom:0;transform-origin:bottom}#blinkOverlay.closing div{animation:eyelidClose 90ms ease-in forwards}#blinkOverlay.opening div{animation:eyelidOpen 130ms ease-out forwards}@keyframes eyelidClose{to{transform:scaleY(1)}}@keyframes eyelidOpen{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+@media(max-width:600px){#chapterApostol{left:1%;height:34vh;max-width:42vw}#chapterDialogue{top:8%;width:88vw;padding:12px 14px}#chapterDialogue.apostolLine{left:2%;bottom:39%;width:72vw}#chapterDialogue.guyLine{right:2%;top:8%;width:76vw}}
 
 </style>
 </head>
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.4.0</div></div>
+ <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.4.1</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -113,7 +113,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
  </section>
  <section id="chapterScene">
   <div id="chapterNextBg"></div>
-  <img id="chapterApostol" src="apostol.png" alt="">
+  <img id="chapterApostol" src="apostol.png" alt=""><div id="blinkOverlay" aria-hidden="true"><div></div><div></div></div>
   <div id="chapterDialogue">пиздец где я это что такое нахуй… и самое главное где моя елка?</div>
   <div id="chapterPrompt"><div id="chapterPromptText">из темного коридора слышен кашель. пройти?</div><button id="goDeeper">Идти</button></div>
   <div id="chapterDark"></div>
@@ -194,7 +194,7 @@ function moveStep(){
  }
  // Подвал 2 — отдельная сцена ожидания. Апостол не двигается, пока не нажата «Идти».
  if(basementStage===2||basementStage===3){held=0;return;}
- if(basementStage===4){if(held>0){pos+=held*1.5;if(pos>=12){held=0;basementStage=5;$("worldBg").style.backgroundImage='url("podval3.png")';pos=0;setApostolPosition(1);}}return;}
+ if(basementStage===4){if(held>0){pos+=held*1.5;if(pos>=12){held=0;basementStage=5;const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
  if(basementStage===5){if(held){pos=Math.max(0,Math.min(104,pos+held*1.5));setApostolPosition(held);}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
@@ -416,7 +416,7 @@ $("goDeeper").addEventListener("click",e=>{
  requestAnimationFrame(()=>{next.style.opacity="1";});
  setTimeout(()=>{
   $("chapterScene").style.backgroundImage='url("guy.png")';
-  $("chapterApostol").style.display="none";
+  $("chapterApostol").style.display="block";
   next.style.opacity="0";
   next.style.transition="none";
   basementStage=3;
@@ -435,10 +435,11 @@ const guyLines=[
  {who:"Guy",text:"моргайте на букву е если вы с компьютера и на специальную кнопку если с телефона"},
  {who:"apostol",text:"ну ладно давайте. лишь бы найти кто украл мою елку блять"}
 ];
-function startGuyDialogue(){guyLineIndex=0;$("chapterPrompt").style.display="none";$("chapterDialogue").style.display="block";$("chapterDialogue").style.cursor="pointer";$("chapterDialogue").textContent=guyLines[0].who+": "+guyLines[0].text;$("chapterScene").onclick=advanceGuyDialogue;}
-function advanceGuyDialogue(e){if(e&&e.target&&e.target.id==="goDeeper")return;guyLineIndex++;if(guyLineIndex<guyLines.length){$("chapterDialogue").textContent=guyLines[guyLineIndex].who+": "+guyLines[guyLineIndex].text;return;}
+function startGuyDialogue(){guyLineIndex=0;$("chapterPrompt").style.display="none";$("chapterApostol").style.display="block";$("chapterDialogue").style.display="block";$("chapterDialogue").className="guyLine";$("chapterDialogue").textContent=guyLines[0].text;$("chapterScene").onclick=advanceGuyDialogue;}
+function advanceGuyDialogue(e){if(e&&e.target&&e.target.id==="goDeeper")return;guyLineIndex++;if(guyLineIndex<guyLines.length){$("chapterDialogue").textContent=guyLines[guyLineIndex].text;$("chapterDialogue").className=guyLines[guyLineIndex].who==="apostol"?"apostolLine":"guyLine";return;}
  $("chapterScene").onclick=null;$("chapterDialogue").style.display="none";$("chapterScene").style.display="none";world.style.display="block";$("worldBg").style.backgroundImage='url("guy.png")';$("worldApostol").style.display="block";$("worldApostol").style.filter="none";$("controls").style.display="flex";$("blinkHud").style.display="block";$("blinkButton").style.display="block";basementStage=4;loc=0;pos=0;held=0;cutsceneActive=false;blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();blinkActive=true;updateBlinkHud();}
-function blinkNow(){if(!blinkActive)return;blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();$("worldBg").style.filter="none";$("worldApostol").style.filter="none";updateBlinkHud();}
+function playBlinkAnimation(){const o=$("blinkOverlay");o.style.display="block";o.className="closing";setTimeout(()=>{o.className="opening";setTimeout(()=>{o.style.display="none";o.className="";},140);},90);}
+function blinkNow(){if(!blinkActive)return;playBlinkAnimation();blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();$("worldBg").style.filter="none";$("worldApostol").style.filter="none";updateBlinkHud();}
 function updateBlinkHud(){const remain=Math.max(0,20-blinkElapsed);$("blinkTimer").textContent=Math.ceil(remain)+" сек";$("blinkFill").style.width=(remain/20*100)+"%";$("blinkFill").style.background=blinkPenalty===0?"#eee":blinkPenalty===1?"#e7b34b":"#d33";}
 setInterval(()=>{if(!blinkActive)return;const now=performance.now();blinkElapsed+=(now-blinkLast)/1000;blinkLast=now;blinkPenalty=blinkElapsed<20?0:1+Math.floor((blinkElapsed-20)/10);const blur=Math.min(18,blinkPenalty*2.2);$("worldBg").style.filter=blur?"blur("+blur+"px)":"none";$("worldApostol").style.filter=blur?"blur("+blur+"px)":"none";updateBlinkHud();},250);
 
