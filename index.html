@@ -18,7 +18,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 @keyframes menuDrop{to{transform:translateY(100%)}}
 #intro{position:absolute;inset:0;display:none;overflow:hidden}
 .character{position:absolute;bottom:0;width:auto;object-fit:contain;pointer-events:none}
-#introApostol{scale:.65;transform-origin:center bottom;left:4%;height:min(44.8vh,44.8vw);max-height:54.4%;transform:translateX(-130%) scaleX(-1);opacity:0}
+#introApostol{transform-origin:center bottom;left:4%;height:min(44.8vh,44.8vw);max-height:54.4%;transform:translateX(-130%) scaleX(-1);opacity:0}
 #someone{scale:.65;transform-origin:center bottom;right:4%;height:min(46.4vh,46.4vw);max-height:56%;transform:translateX(130%);opacity:0}
 #intro.active #introApostol{animation:enterLeft 1s steps(24,end) .1s forwards}
 #intro.active #someone{animation:enterRight 1s steps(24,end) .1s forwards}
@@ -158,7 +158,7 @@ const lines=[
 let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIndex=0,basementStage=0;
 let blinkElapsed=0,blinkLast=performance.now(),blinkActive=false,blinkPenalty=0,guyLineIndex=0;
 let health=100,lastHealthTick=performance.now(),damageMark=0,crateHits=0,crateTopFalling=false,crateTopLanded=false,crateImpactResolved=false,crateHintTimer=0,dead=false;
-let jumpHeight=0,jumpStarted=0,jumpDuration=560,tamaevX=0,tamaevLastShot=0,enemyShots=[],tamaevActive=false;
+let jumpHeight=0,jumpStarted=0,jumpDuration=900,tamaevX=0,tamaevLastShot=0,enemyShots=[],tamaevActive=false;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -332,7 +332,7 @@ window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){blinkNow();r
 world.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0&&!e.target.closest("button")&&!cutsceneActive)attack()});
 window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
 setInterval(moveStep,1000/24);
-setInterval(()=>{if(jumpStarted&&!dead){const t=(performance.now()-jumpStarted)/jumpDuration;if(t>=1){jumpHeight=0;jumpStarted=0;$("worldApostol").classList.remove("jumping");}else{jumpHeight=Math.sin(t*Math.PI)*Math.min(190,world.clientHeight*.32);setApostolPosition(held||1);}}if(basementStage===6&&!dead)updateTamaev();},1000/24);
+setInterval(()=>{if(jumpStarted&&!dead){const t=(performance.now()-jumpStarted)/jumpDuration;if(t>=1){jumpHeight=0;jumpStarted=0;$("worldApostol").classList.remove("jumping");}else{jumpHeight=Math.sin(t*Math.PI)*Math.max(360,world.clientHeight*.48);setApostolPosition(held||1);}}if(basementStage===6&&!dead)updateTamaev();},1000/24);
 const forestLines=[
  {who:"apostol",text:"привет брюки мне нужены  елка чтоб тип и топ было поставить в дом и нарядить у вас есть?"},
  {who:"tokaev",text:"мм… да. Смесь… присутствуют. Кожурки еще можем"},
