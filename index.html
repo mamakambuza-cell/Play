@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.4</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.5</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -383,34 +383,60 @@ function enterBasementHall(){
  fadeSwap(()=>{
   $("worldBg").style.backgroundImage='url("podval2.png")';
   a.getAnimations().forEach(x=>x.cancel());
-  a.style.display="block";a.style.height="min(46.4vh,54.4%)";
-  pos=0;setApostolPosition(1);a.style.opacity="1";a.style.filter="none";
+  a.style.display="block";
+  a.style.height="min(46.4vh,54.4%)";
+  a.style.opacity="1";
+  a.style.filter="brightness(1)";
+  a.style.transform="translate3d(-12vw,0,0) scale(.82) scaleX(-1)";
  },()=>{
-  const distance=world.clientWidth*.42;
-  const walk=a.animate([
-   {transform:"translate3d(0px,0,0) scaleX(-1)"},
-   {transform:"translate3d("+distance+"px,0,0) scaleX(-1)"}
-  ],{duration:1900,easing:"steps(38,end)",fill:"forwards"});
-  walk.onfinish=()=>{
-   a.style.transform="translate3d("+distance+"px,0,0) scaleX(-1)";
-   walk.cancel();pos=42;
+  const arrive=a.animate([
+   {transform:"translate3d(-12vw,0,0) scale(.82) scaleX(-1)",opacity:1,filter:"brightness(1)"},
+   {transform:"translate3d(5vw,-7vh,0) scale(.68) scaleX(-1)",opacity:1,filter:"brightness(.9)"},
+   {transform:"translate3d(19vw,-17vh,0) scale(.52) scaleX(-1)",opacity:.95,filter:"brightness(.78)"},
+   {transform:"translate3d(34vw,-25vh,0) scale(.40) scaleX(-1)",opacity:.9,filter:"brightness(.68)"}
+  ],{duration:2400,easing:"steps(48,end)",fill:"forwards"});
+  arrive.onfinish=()=>{
+   arrive.cancel();
+   a.style.transform="translate3d(34vw,-25vh,0) scale(.40) scaleX(-1)";
+   a.style.opacity=".9";
+   a.style.filter="brightness(.68)";
+   $("chapterScene").style.backgroundImage="none";
+   $("chapterScene").style.backgroundColor="transparent";
    $("chapterScene").style.display="block";
-   $("chapterScene").style.backgroundImage='url("podval2.png")';
-   $("chapterApostol").style.display="none";$("chapterDialogue").style.display="none";$("chapterPrompt").style.display="flex";$("chapterDark").style.opacity="0";
+   $("chapterApostol").style.display="none";
+   $("chapterDialogue").style.display="none";
+   $("chapterPrompt").style.display="flex";
+   $("chapterDark").style.opacity="0";
    cutsceneActive=true;
   };
  });
 }
 $("goDeeper").addEventListener("click",e=>{
- e.stopPropagation();$("chapterPrompt").style.display="none";
- fadeSwap(()=>{
-  $("chapterScene").style.display="none";$("world").style.display="block";
-  $("worldBg").style.backgroundImage='url("podval2.png")';
-  const a=$("worldApostol");a.getAnimations().forEach(x=>x.cancel());
-  a.style.display="block";a.style.height="min(46.4vh,54.4%)";
-  a.style.opacity="1";a.style.filter="none";
-  pos=42;held=0;setApostolPosition(1);basementStage=2;cutsceneActive=false;
- });
+ e.stopPropagation();
+ $("chapterPrompt").style.display="none";
+ $("chapterScene").style.display="none";
+ $("world").style.display="block";
+ const a=$("worldApostol");
+ a.getAnimations().forEach(x=>x.cancel());
+ a.style.display="block";
+ a.style.height="min(46.4vh,54.4%)";
+ a.style.transform="translate3d(34vw,-25vh,0) scale(.40) scaleX(-1)";
+ a.style.opacity=".9";
+ a.style.filter="brightness(.68)";
+ const walk=a.animate([
+  {transform:"translate3d(34vw,-25vh,0) scale(.40) scaleX(-1)",opacity:.9,filter:"brightness(.68)"},
+  {transform:"translate3d(30vw,-38vh,0) scale(.30) scaleX(-1)",opacity:.72,filter:"brightness(.52)"},
+  {transform:"translate3d(27vw,-49vh,0) scale(.21) scaleX(-1)",opacity:.48,filter:"brightness(.34)"},
+  {transform:"translate3d(29vw,-58vh,0) scale(.13) scaleX(-1)",opacity:.18,filter:"brightness(.18)"},
+  {transform:"translate3d(31vw,-64vh,0) scale(.08) scaleX(-1)",opacity:0,filter:"brightness(.08)"}
+ ],{duration:5200,easing:"steps(104,end)",fill:"forwards"});
+ walk.onfinish=()=>{
+  walk.cancel();
+  a.style.transform="translate3d(31vw,-64vh,0) scale(.08) scaleX(-1)";
+  a.style.opacity="0";
+  a.style.filter="brightness(.08)";
+  cutsceneActive=true;
+ };
 });
 function finishChapterAtGuy(){
  if(basementStage!==2)return;
