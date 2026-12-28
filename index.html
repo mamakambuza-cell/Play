@@ -59,6 +59,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 .crate.broken{opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s}
 #crateTop.falling{animation:crateFall 1s steps(24,end) forwards}
 @keyframes crateFall{to{bottom:0;transform:rotate(0deg)}}
+#crateHint{position:absolute;z-index:16;left:50%;bottom:clamp(112px,18vh,165px);transform:translateX(-50%);width:min(92vw,760px);padding:10px 14px;text-align:center;color:#fff;font:clamp(17px,2.7vw,26px) Arial,sans-serif;text-shadow:0 2px 5px #000;background:#111b;border:1px solid #ffffff55;border-radius:10px;display:none;pointer-events:none}
 #deadScreen{position:absolute;z-index:80;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:24px;background:#000e;color:#fff;font:clamp(30px,6vw,58px) Arial,sans-serif}
 #deadScreen button{font:20px Arial,sans-serif;padding:14px 26px;background:#eee;color:#111;border:0}
 #forestCut{position:absolute;z-index:10;inset:0;display:none;overflow:hidden}
@@ -98,7 +99,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.5.2</div></div>
+ <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.5.3</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -119,7 +120,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
    <div id="forestBubble" class="bubble"></div>
   </div>
   <img id="entity" src="entity.png" alt="">
-  <div id="crates"><div id="crateTop" class="crate"></div><div id="crateBottom" class="crate"></div></div>
+  <div id="crates"><div id="crateTop" class="crate"></div><div id="crateBottom" class="crate"></div></div><div id="crateHint">бляя каробки.. надо их розьебать как то.</div>
   <div id="controls">
    <div class="controlGroup"><button class="ctrl" id="left" aria-label="Влево">◀</button><button class="ctrl" id="right" aria-label="Вправо">▶</button></div>
    <div class="controlGroup"><button class="ctrl" id="attack">АТАКА</button><button class="ctrl" id="blinkButton">МОРГНУТЬ</button></div><div id="blinkHud"><div>МОРГАНИЕ</div><div id="blinkBar"><div id="blinkFill"></div></div><div id="blinkTimer">20</div></div><div id="healthHud"><div>ЗДОРОВЬЕ</div><div id="healthBar"><div id="healthFill"></div></div><div id="healthValue">100 / 100</div></div>
@@ -150,7 +151,7 @@ const lines=[
 ];
 let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIndex=0,basementStage=0;
 let blinkElapsed=0,blinkLast=performance.now(),blinkActive=false,blinkPenalty=0,guyLineIndex=0;
-let health=100,lastHealthTick=performance.now(),damageMark=0,crateHits=0,crateTopFalling=false,crateTopLanded=false,dead=false;
+let health=100,lastHealthTick=performance.now(),damageMark=0,crateHits=0,crateTopFalling=false,crateTopLanded=false,crateImpactResolved=false,crateHintTimer=0,dead=false;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -209,7 +210,7 @@ function moveStep(){
  }
  // Подвал 2 — отдельная сцена ожидания. Апостол не двигается, пока не нажата «Идти».
  if(basementStage===2||basementStage===3){held=0;return;}
- if(basementStage===4){if(held>0){pos+=held*1.5;if(pos>=12){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
+ if(basementStage===4){if(held>0){pos+=held*1.5;if(pos>=12){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
  if(basementStage===5){if(held&&!dead){const old=pos;pos=Math.max(0,Math.min(104,pos+held*1.5));setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;}}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
@@ -224,6 +225,9 @@ function moveStep(){
  renderWorld();
 }
 function playerDamageRect(){const r=$("worldApostol").getBoundingClientRect();return {left:r.left+r.width*.32,right:r.right-r.width*.32,top:r.top+r.height*.18,bottom:r.bottom-r.height*.06};}
+function overlapPercent(a,b){const w=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left));const h=Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));const area=(a.right-a.left)*(a.bottom-a.top);return area>0?(w*h/area)*100:0;}
+function applyCrateImpact(percent){if(crateImpactResolved||percent<=0||dead)return;crateImpactResolved=true;if(percent>=60){die();return;}if(percent>=50){health=Math.max(0,health-85);}else if(percent>=20){health=Math.max(0,health-30);}updateHealthHud();if(health<=0)die();}
+function showCrateHint(){const hint=$("crateHint");hint.style.display="block";if(crateHintTimer)clearTimeout(crateHintTimer);crateHintTimer=setTimeout(()=>{hint.style.display="none";},10000);}
 function rectsOverlap(a,b){return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;}
 function playerOverlapsSolidCrate(){if($("crates").style.display!=="block")return false;const p=playerDamageRect();for(const id of ["crateBottom","crateTop"]){const el=$(id);if(el.classList.contains("broken")||el.classList.contains("falling"))continue;if(rectsOverlap(p,el.getBoundingClientRect()))return true;}return false;}
 function positionFist(){
@@ -475,15 +479,15 @@ function hitCrate(direction){
  if(!close)return;
  playImpactSound();crateHits++;
  if(crateHits===3){
-  $("crateBottom").classList.add("broken");crateTopFalling=true;$("crateTop").classList.add("falling");
+  $("crateBottom").classList.add("broken");crateTopFalling=true;$("crateTop").classList.add("falling");crateImpactResolved=false;
   let frame=0;
   const fall=setInterval(()=>{
    frame++;
    const player=playerDamageRect(),box=$("crateTop").getBoundingClientRect();
-   if(rectsOverlap(player,box)){clearInterval(fall);die();return;}
+   const overlap=overlapPercent(player,box);if(overlap>0){applyCrateImpact(overlap);if(dead){clearInterval(fall);return;}}
    if(frame>=24){clearInterval(fall);$("crateTop").classList.remove("falling");$("crateTop").style.bottom="0";crateTopLanded=true;}
   },1000/24);
- }else if(crateHits>=6){$("crateTop").classList.add("broken");$("crates").style.display="none";}
+ }else if(crateHits>=6){$("crateTop").classList.add("broken");$("crates").style.display="none";$("crateHint").style.display="none";if(crateHintTimer)clearTimeout(crateHintTimer);}
 }
 
 
