@@ -198,7 +198,7 @@ function enterStreet(){streetPrompt.classList.remove("show");intro.style.display
 $("streetAction").onclick=enterStreet;
 function setApostolPosition(facing){
  const a=$("worldApostol");
- const x=world.clientWidth*pos/100;
+ const x=basementStage===6?world.clientWidth*.35:world.clientWidth*pos/100;
  a.style.left="0px";
  a.style.transform="translate3d("+x+"px,"+(-jumpHeight)+"px,0) scaleX("+(facing>0?-1:1)+")";
 }
@@ -219,7 +219,7 @@ function moveStep(){
  if(basementStage===2||basementStage===3){held=0;return;}
  if(basementStage===4){if(held>0){pos=Math.min(100,pos+held*.65);setApostolPosition(held);if(pos>=96){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
  if(basementStage===5){if(held&&!dead){const old=pos;pos=Math.max(0,Math.min(104,pos+held*1.5));setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;return;}if(crateHits>=6&&pos>=96){held=0;basementStage=6;pos=0;enterTamaevRoom();}}return;}
- if(basementStage===6){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);}return;}
+ if(basementStage===6){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);updateBasementCamera();}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
  const speed=1.5;pos+=held*speed;
@@ -244,10 +244,16 @@ function jump(){
 function enterTamaevRoom(){
  $("crates").style.display="none";$("crateHint").style.display="none";
  $("worldBg").style.backgroundImage='url("podval4.png")';
- $("worldBg").style.backgroundPosition="center";$("worldBg").style.backgroundSize="100% 100%";
+ $("worldBg").style.backgroundPosition="center";$("worldBg").style.backgroundSize="285.714% 100%";
  $("worldApostol").style.display="block";$("tamaev").src="tamaev1.png";$("tamaev").style.display="block";
  tamaevX=world.clientWidth*.76;tamaevHealth=100;tamaevMoveDir=-1;tamaevMovePhase=0;$("tamaev").classList.remove("hit");$("tamaev").style.left=tamaevX+"px";$("tamaev").style.right="auto";
- $("projectiles").innerHTML="";enemyShots=[];tamaevLastShot=performance.now()+1200;tamaevActive=true;
+ $("projectiles").innerHTML="";enemyShots=[];tamaevLastShot=performance.now()-3600;tamaevActive=true;
+}
+function updateBasementCamera(){
+ // Панорама: ширина фона 285.7% означает, что окно показывает около 35% всей сцены.
+ const bg=$("worldBg");
+ bg.style.backgroundSize="285.714% 100%";
+ bg.style.backgroundPosition=pos+"% center";
 }
 function updateTamaev(){
  const el=$("tamaev");if(!tamaevActive||el.style.display==="none")return;
@@ -358,7 +364,7 @@ window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){blinkNow();r
 world.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0&&!e.target.closest("button")&&!cutsceneActive)attack()});
 window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
 setInterval(moveStep,1000/24);
-setInterval(()=>{if(jumpStarted&&!dead){const t=(performance.now()-jumpStarted)/jumpDuration;if(t>=1){jumpHeight=0;jumpStarted=0;$("worldApostol").classList.remove("jumping");}else{jumpHeight=Math.sin(t*Math.PI)*Math.max(0,Math.min(world.clientHeight*.78,$("crateBottom").offsetHeight*1.12+ $("worldApostol").offsetHeight*.18));setApostolPosition(held||1);}}if(basementStage===6&&!dead)updateTamaev();},1000/24);
+setInterval(()=>{if(jumpStarted&&!dead){const t=(performance.now()-jumpStarted)/jumpDuration;if(t>=1){jumpHeight=0;jumpStarted=0;$("worldApostol").classList.remove("jumping");}else{jumpHeight=Math.sin(t*Math.PI)*Math.min(world.clientHeight*.82,($("crateBottom").offsetHeight*1.12+$("worldApostol").offsetHeight*.18)*1.08);setApostolPosition(held||1);}}if(basementStage===6&&!dead)updateTamaev();},1000/24);
 const forestLines=[
  {who:"apostol",text:"привет брюки мне нужены  елка чтоб тип и топ было поставить в дом и нарядить у вас есть?"},
  {who:"tokaev",text:"мм… да. Смесь… присутствуют. Кожурки еще можем"},
