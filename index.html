@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.3</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.4</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -356,16 +356,26 @@ function finishBasementIntro(e){
 function fadeSwap(change,after){
  const fade=$("fade");
  fade.getAnimations().forEach(a=>a.cancel());
- fade.style.display="block";fade.style.opacity="0";
- const toBlack=fade.animate([{opacity:0},{opacity:1}],{duration:450,easing:"ease-in",fill:"forwards"});
- toBlack.onfinish=()=>{
-  fade.style.opacity="1";toBlack.cancel();change();
-  const toClear=fade.animate([{opacity:1},{opacity:0}],{duration:650,easing:"ease-out",fill:"forwards"});
-  toClear.onfinish=()=>{
-   fade.style.opacity="0";toClear.cancel();fade.style.display="none";
+ fade.style.transition="none";
+ fade.style.display="block";
+ fade.style.opacity="0";
+ void fade.offsetWidth;
+ fade.style.transition="opacity 450ms ease-in";
+ fade.style.opacity="1";
+ setTimeout(()=>{
+  fade.style.transition="none";
+  fade.style.opacity="1";
+  change();
+  void fade.offsetWidth;
+  fade.style.transition="opacity 650ms ease-out";
+  fade.style.opacity="0";
+  setTimeout(()=>{
+   fade.style.transition="none";
+   fade.style.opacity="0";
+   fade.style.display="none";
    if(after)after();
-  };
- };
+  },700);
+ },480);
 }
 function enterBasementHall(){
  basementStage=2;held=0;cutsceneActive=true;
