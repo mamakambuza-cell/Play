@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.1.5</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.1.6</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -252,19 +252,44 @@ function transferItems(){
 }
 function endForestCutscene(){
  $("fade").animate([{opacity:0},{opacity:1}],{duration:500,easing:"steps(12,end)",fill:"forwards"}).onfinish=()=>{
-  $("forestCut").style.display="none";$("worldApostol").style.display="block";loc=1;pos=95;renderWorld();
-  $("fade").animate([{opacity:1},{opacity:0}],{duration:500,easing:"steps(12,end)",fill:"forwards"});
-  window.returnWalk=true;cutsceneActive=true;held=-1;$("worldApostol").style.transform="scaleX(1)";
+  $("forestCut").style.display="none";
+  $("worldApostol").style.display="block";
+  $("controls").style.display="none";
+  loc=1;pos=95;held=0;renderWorld();
+  const fade=$("fade");
+  fade.animate([{opacity:1},{opacity:0}],{duration:500,easing:"steps(12,end)",fill:"forwards"}).onfinish=()=>{
+   const apostol=$("worldApostol");
+   apostol.style.transform="scaleX(1)";
+   const walk=apostol.animate([{left:"95%"},{left:"0%"}],{duration:2630,easing:"steps(63,end)",fill:"forwards"});
+   walk.onfinish=()=>{
+    apostol.style.left="0%";
+    pos=0;held=0;
+    triggerEntity();
+   };
+  };
  };
 }
-const originalMove=moveStep;
-setInterval(()=>{
- if(window.returnWalk&&loc===1&&pos<=8&&!window.entityTriggered){held=0;window.returnWalk=false;window.entityTriggered=true;triggerEntity();}
-},1000/24);
 function triggerEntity(){
- const ent=$("entity");ent.style.display="block";
- ent.animate([{right:"-40%"},{right:"25%"}],{duration:909,easing:"steps(24,end)",fill:"forwards"}).onfinish=()=>{
-  const flash=$("redFlash");flash.style.opacity="0";flash.style.pointerEvents="none";flash.animate([{opacity:0},{opacity:.95},{opacity:.55},{opacity:1}],{duration:550,easing:"steps(13,end)",fill:"forwards"}).onfinish=()=>{flash.style.opacity="1";flash.style.pointerEvents="auto";flash.style.cursor="pointer";flash.onclick=()=>{flash.onclick=null;flash.style.pointerEvents="none";beginChapter2();};};
+ const ent=$("entity");
+ ent.style.display="block";
+ ent.style.right="-40%";
+ const approach=ent.animate([{right:"-40%"},{right:"25%"}],{duration:909,easing:"steps(24,end)",fill:"forwards"});
+ approach.onfinish=()=>{
+  const flash=$("redFlash");
+  flash.style.display="block";
+  flash.style.opacity="0";
+  flash.style.pointerEvents="none";
+  const red=flash.animate([{opacity:0},{opacity:.95},{opacity:.55},{opacity:1}],{duration:550,easing:"steps(13,end)",fill:"forwards"});
+  red.onfinish=()=>{
+   flash.style.opacity="1";
+   flash.style.pointerEvents="auto";
+   flash.style.cursor="pointer";
+   flash.onclick=()=>{
+    flash.onclick=null;
+    flash.style.pointerEvents="none";
+    beginChapter2();
+   };
+  };
   $("sound").play().catch(()=>{});
  };
 }
