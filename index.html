@@ -99,7 +99,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.5.5</div></div>
+ <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.5.6</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -457,7 +457,14 @@ const guyLines=[
  {who:"Guy",text:"смотрите я узнаю кто забрал вашу елку. Но взамен я наложу на вас проклятье вы должны будете постоянно моргать."},
  {who:"Guy",text:"вы будете должны следить за индикатором моргания если вы не будете моргать тогда у вас покраснеют глаза и вы будете плохо видеть."},
  {who:"Guy",text:"моргайте на букву е если вы с компьютера и на специальную кнопку если с телефона"},
- {who:"apostol",text:"ну ладно давайте. лишь бы найти кто украл мою елку блять"}
+ {who:"apostol",text:"ну ладно давайте. лишь бы найти кто украл мою елку блять"},
+ {who:"Guy",text:"так.. идите вправо … там будет.. в ваш оо о нет.. да.. вам не повезло."},
+ {who:"apostol",text:"чо"},
+ {who:"Guy",text:"вашу елку… украл… *поправляя синоптическую щель* украл…. Эээ.."},
+ {who:"apostol",text:"РџСЂРёРІРµС"},
+ {who:"Guy",text:"РџСЂРёРІРµС"},
+ {who:"Guy",text:"да. Все идите вправо. Не возвращайтесь. Я вас не видел и не знал."},
+ {who:"apostol",text:"но я"}
 ];
 function startGuyDialogue(){guyLineIndex=0;$("chapterPrompt").style.display="none";$("chapterApostol").style.display="block";$("chapterDialogue").style.display="block";$("chapterDialogue").className="apostolLine";$("chapterDialogue").textContent=guyLines[0].text;$("chapterScene").onclick=advanceGuyDialogue;}
 function advanceGuyDialogue(e){if(e&&e.target&&e.target.id==="goDeeper")return;guyLineIndex++;if(guyLineIndex<guyLines.length){$("chapterDialogue").textContent=guyLines[guyLineIndex].text;$("chapterDialogue").className=guyLines[guyLineIndex].who==="apostol"?"apostolLine":"guyLine";return;}
