@@ -99,7 +99,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.5.4</div></div>
+ <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.5.5</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -210,7 +210,7 @@ function moveStep(){
  }
  // Подвал 2 — отдельная сцена ожидания. Апостол не двигается, пока не нажата «Идти».
  if(basementStage===2||basementStage===3){held=0;return;}
- if(basementStage===4){if(held>0){pos+=held*1.5;if(pos>=12){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
+ if(basementStage===4){if(held>0){pos=Math.min(100,pos+held*.65);setApostolPosition(held);if(pos>=96){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
  if(basementStage===5){if(held&&!dead){const old=pos;pos=Math.max(0,Math.min(104,pos+held*1.5));setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;}}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
@@ -459,7 +459,7 @@ const guyLines=[
  {who:"Guy",text:"моргайте на букву е если вы с компьютера и на специальную кнопку если с телефона"},
  {who:"apostol",text:"ну ладно давайте. лишь бы найти кто украл мою елку блять"}
 ];
-function startGuyDialogue(){guyLineIndex=0;$("chapterPrompt").style.display="none";$("chapterApostol").style.display="block";$("chapterDialogue").style.display="block";$("chapterDialogue").className="guyLine";$("chapterDialogue").textContent=guyLines[0].text;$("chapterScene").onclick=advanceGuyDialogue;}
+function startGuyDialogue(){guyLineIndex=0;$("chapterPrompt").style.display="none";$("chapterApostol").style.display="block";$("chapterDialogue").style.display="block";$("chapterDialogue").className="apostolLine";$("chapterDialogue").textContent=guyLines[0].text;$("chapterScene").onclick=advanceGuyDialogue;}
 function advanceGuyDialogue(e){if(e&&e.target&&e.target.id==="goDeeper")return;guyLineIndex++;if(guyLineIndex<guyLines.length){$("chapterDialogue").textContent=guyLines[guyLineIndex].text;$("chapterDialogue").className=guyLines[guyLineIndex].who==="apostol"?"apostolLine":"guyLine";return;}
  $("chapterScene").onclick=null;$("chapterDialogue").style.display="none";$("chapterScene").style.display="none";world.style.display="block";$("worldBg").style.backgroundImage='url("guy.png")';$("worldApostol").style.display="block";$("worldApostol").style.filter="none";$("controls").style.display="flex";$("blinkHud").style.display="block";$("healthHud").style.display="block";$("blinkButton").style.display="block";basementStage=4;health=100;lastHealthTick=performance.now();damageMark=0;updateHealthHud();loc=0;pos=0;held=0;cutsceneActive=false;blinkElapsed=0;blinkPenalty=0;blinkLast=performance.now();blinkActive=true;updateBlinkHud();}
 function playBlinkAnimation(){const o=$("blinkOverlay");o.style.display="block";o.className="closing";setTimeout(()=>{o.className="opening";setTimeout(()=>{o.style.display="none";o.className="";},140);},90);}
