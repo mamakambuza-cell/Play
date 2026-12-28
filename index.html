@@ -67,7 +67,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
  #controls{padding:0 4vw}
 }
 
-#chapterScene{position:absolute;z-index:35;inset:0;display:none;overflow:hidden;background:#000 center/100% 100% no-repeat}
+#chapterScene{position:absolute;z-index:35;inset:0;display:none;overflow:hidden;background:#000 center/100% 100% no-repeat}#chapterNextBg{position:absolute;z-index:1;inset:0;background:#000 center/100% 100% no-repeat;opacity:0;transition:opacity 1.1s ease}
 #chapterApostol{position:absolute;left:50%;bottom:0;height:min(43vh,52%);max-width:38vw;width:auto;object-fit:contain;transform:translateX(-50%) scaleX(-1);transform-origin:center bottom}
 #chapterDialogue{position:absolute;z-index:2;left:50%;top:12%;transform:translateX(-50%);width:min(88vw,760px);padding:16px 20px;background:#eee;color:#111;border:2px solid #222;border-radius:18px;text-align:center;font:clamp(16px,2.4vw,24px)/1.35 Arial,sans-serif}
 #chapterPrompt{position:absolute;z-index:3;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,760px);display:none;flex-direction:column;align-items:center;gap:16px;color:#fff;text-align:center;font:clamp(16px,2.6vw,24px)/1.35 Arial,sans-serif;text-shadow:0 2px 6px #000}
@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.8</div></div>
+ <div id="menu"><nav id="links"><button type="button" id="play">ИГРАТЬ</button><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.2.9</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -379,37 +379,33 @@ function fadeSwap(change,after){
 }
 function enterBasementHall(){
  basementStage=2;held=0;cutsceneActive=true;
- const a=$("worldApostol");
- // Подвал 2 задаётся и фону мира, и экрану поверх него — чтобы старый фон не просвечивал.
- world.style.display="block";
- $("worldBg").style.backgroundImage='url("podval2.png")';
- a.getAnimations().forEach(x=>x.cancel());
- a.style.display="block";
- a.style.height="min(46.4vh,54.4%)";
- pos=42;setApostolPosition(-1);
- a.style.transform="translate3d("+world.clientWidth*.42+"px,0,0) scaleX(-1)";
- a.style.opacity="1";a.style.filter="none";
+ world.style.display="none";
+ $("controls").style.display="none";
  $("chapterScene").style.backgroundImage='url("podval2.png")';
  $("chapterScene").style.backgroundColor="#111";
+ $("chapterNextBg").style.backgroundImage='url("guy.png")';
+ $("chapterNextBg").style.transition="none";
+ $("chapterNextBg").style.opacity="0";
  $("chapterScene").style.display="block";
- $("chapterApostol").style.display="none";
+ $("chapterApostol").style.display="block";
  $("chapterDialogue").style.display="none";
  $("chapterPrompt").style.display="flex";
  $("chapterDark").style.opacity="0";
+ // Апостол сразу виден по центру подвала 2; управление выключено.
 }
 $("goDeeper").addEventListener("click",e=>{
  e.preventDefault();e.stopPropagation();
- menu.style.display="none";intro.style.display="none";
- $("chapterScene").style.display="none";
- world.style.display="block";
- $("worldBg").style.backgroundImage='url("podval2.png")';
- const a=$("worldApostol");
- a.getAnimations().forEach(x=>x.cancel());
- a.style.display="block";a.style.height="min(46.4vh,54.4%)";
- pos=42;held=0;setApostolPosition(-1);
- a.style.opacity="1";a.style.filter="none";
- $("controls").style.display="flex";
- basementStage=2;loc=0;cutsceneActive=false;
+ cutsceneActive=true;held=0;
+ $("chapterPrompt").style.display="none";
+ $("chapterApostol").style.display="none";
+ $("chapterNextBg").style.transition="opacity 1.1s ease";
+ requestAnimationFrame(()=>{$("chapterNextBg").style.opacity="1";});
+ setTimeout(()=>{
+  $("chapterScene").style.backgroundImage='url("guy.png")';
+  $("chapterNextBg").style.opacity="0";
+  $("chapterNextBg").style.transition="none";
+  basementStage=3;
+ },1150);
 });
 function finishChapterAtGuy(){
  if(basementStage!==2)return;
