@@ -101,6 +101,9 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 @media(max-width:600px){#chapterApostol{left:1%;height:34vh;max-width:42vw}#chapterDialogue{top:8%;width:88vw;padding:12px 14px}#chapterDialogue.apostolLine{left:2%;bottom:39%;width:72vw}#chapterDialogue.guyLine{right:2%;top:8%;width:76vw}}
 
 </style>
+<script>
+(()=>{const assets=["IMG_4313.jpeg","apostol.PNG","apostol.png","elka.png","entity.png","fist.png","guy.png","house.png","money.png","podval1.png","podval2.png","podval3.png","podval4.png","snaryad.png","someone.png","street1.jpg","street2.jpg","street3.jpg","tamaev1.png","tamaev2.png","tokaev.png","взрыв.png"];window.__gameAssetPreload=assets.map(src=>{const img=new Image();img.fetchPriority="low";img.decoding="async";img.src=src;return img;});})();
+</script>
 </head>
 <body>
 <div id="game">
@@ -249,16 +252,22 @@ function enterTamaevRoom(){
  tamaevX=world.clientWidth*.76;tamaevHealth=250;tamaevMoveDir=-1;tamaevMovePhase=0;$("tamaev").classList.remove("hit");$("tamaev").style.left=tamaevX+"px";$("tamaev").style.right="auto";
  $("projectiles").innerHTML="";enemyShots=[];tamaevLastShot=performance.now()-3600;tamaevActive=true;
 }
+function basementCameraOffset(){
+ const maxOffset=Math.max(0,world.clientWidth*(2.85714-1));
+ return maxOffset*Math.max(0,Math.min(100,pos))/100;
+}
 function updateBasementCamera(){
- // Панорама: ширина фона 285.7% означает, что окно показывает около 35% всей сцены.
- const bg=$("worldBg");
+ // Игровые объекты используют координаты всей панорамы, а не только экрана.
+ const bg=$("worldBg"),offset=basementCameraOffset();
  bg.style.backgroundSize="285.714% 100%";
  bg.style.backgroundPosition=pos+"% center";
+ const enemy=$("tamaev");
+ if(enemy&&enemy.style.display!=="none")enemy.style.left=(tamaevX-offset)+"px";
 }
 function updateTamaev(){
  const el=$("tamaev");if(!tamaevActive||el.style.display==="none")return;
- const playerX=world.clientWidth*pos/100;
- const playerRect=$("worldApostol").getBoundingClientRect(),enemyRect=el.getBoundingClientRect();
+ const offset=basementCameraOffset();
+ const playerX=offset+world.clientWidth*.35;
  const gap=tamaevX-playerX;
  // Тамаев активно перемещается, обходит Апостола и не застревает вплотную к нему.
  if(Math.abs(gap)<world.clientWidth*.24)tamaevMoveDir=gap>=0?1:-1;
@@ -267,23 +276,25 @@ function updateTamaev(){
  const sidestep=Math.sin(tamaevMovePhase)*1.8;
  const moveSpeed=1.8225;
  tamaevX+=tamaevMoveDir*moveSpeed+sidestep;
+ const worldWidth=world.clientWidth*2.85714;
  if(tamaevX<world.clientWidth*.06){tamaevX=world.clientWidth*.06;tamaevMoveDir=1;}
- if(tamaevX>world.clientWidth*.88){tamaevX=world.clientWidth*.88;tamaevMoveDir=-1;}
+ if(tamaevX>worldWidth-el.offsetWidth*.5){tamaevX=worldWidth-el.offsetWidth*.5;tamaevMoveDir=-1;}
  // Если Апостол подходит слишком близко, Тамаев уходит в сторону, сохраняя дистанцию.
  if(Math.abs(gap)<world.clientWidth*.16)tamaevX+=(gap>=0?1:-1)*1.8;
- el.style.left=tamaevX+"px";
+ el.style.left=(tamaevX-offset)+"px";
  const facingLeft=tamaevX>playerX;
  el.style.transform="scaleX("+(facingLeft?1:-1)+")";
  const now=performance.now();
  if(now-tamaevLastShot>=3600){tamaevLastShot=now;fireTamaevShot(facingLeft);}
  for(let i=enemyShots.length-1;i>=0;i--){
-  const p=enemyShots[i];p.x+=p.vx;p.y+=p.vy;p.el.style.left=p.x+"px";p.el.style.top=p.y+"px";
+  const p=enemyShots[i];p.x+=p.vx;p.y+=p.vy;const screenX=p.x-basementCameraOffset();p.el.style.left=screenX+"px";p.el.style.top=p.y+"px";
   const pr=p.el.getBoundingClientRect(),ar=playerDamageRect();
-  if(rectsOverlap(pr,ar)){p.el.remove();enemyShots.splice(i,1);health=Math.max(0,health-18);updateHealthHud();showExplosion(p.x,p.y);if(health<=0)die();continue;}
-  // Промах: снаряд детонирует у левого края экрана, не задевая персонажей.
-  if(p.x<=8||p.x>world.clientWidth+100||p.y<-100||p.y>world.clientHeight+100){
+  const airborne=jumpStarted>0&&jumpHeight>24;
+  if(!airborne&&rectsOverlap(pr,ar)){p.el.remove();enemyShots.splice(i,1);health=Math.max(0,health-18);updateHealthHud();showExplosion(screenX,p.y);if(health<=0)die();continue;}
+  // Во время прыжка снаряд проходит под Апостолом; промах за границей экрана взрывается.
+  if(screenX<=8||screenX>world.clientWidth+100||p.y<-100||p.y>world.clientHeight+100){
    p.el.remove();enemyShots.splice(i,1);
-   const ex=p.x<=8?8:Math.max(8,Math.min(world.clientWidth-8,p.x));
+   const ex=screenX<=8?8:Math.max(8,Math.min(world.clientWidth-8,screenX));
    const ey=Math.max(8,Math.min(world.clientHeight-8,p.y));
    showExplosion(ex,ey);continue;
   }
@@ -293,14 +304,16 @@ function fireTamaevShot(facingLeft){
  const el=$("tamaev");el.src="tamaev2.png";
  const wr=world.getBoundingClientRect(),er=el.getBoundingClientRect();
  const shot=document.createElement("img");shot.className="enemyShot";shot.src="snaryad.png";
- const startX=facingLeft?tamaevX+er.width*.16:tamaevX+er.width*.82;
+ const offset=basementCameraOffset();
+ const enemyScreenX=tamaevX-offset;
+ const startX=facingLeft?enemyScreenX+er.width*.16:enemyScreenX+er.width*.82;
  const startY=Math.max(0,er.top-wr.top+er.height*.48);
  const player=$("worldApostol").getBoundingClientRect();
  const targetX=player.left-wr.left+player.width*.5,targetY=player.top-wr.top+player.height*.48;
  const dx=targetX-startX,dy=targetY-startY,len=Math.max(1,Math.hypot(dx,dy));
  const speed=5.2;
  $("projectiles").appendChild(shot);shot.style.left=startX+"px";shot.style.top=startY+"px";
- enemyShots.push({el:shot,x:startX,y:startY,vx:dx/len*speed,vy:dy/len*speed});
+ enemyShots.push({el:shot,x:startX+offset,y:startY,vx:dx/len*speed,vy:dy/len*speed});
  const audio=$("tamaevShotSound");try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}
  clearTimeout(el._shootSpriteTimer);el._shootSpriteTimer=setTimeout(()=>{if(tamaevActive)el.src="tamaev1.png";},700);
 }
