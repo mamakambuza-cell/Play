@@ -18,8 +18,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 @keyframes menuDrop{to{transform:translateY(100%)}}
 #intro{position:absolute;inset:0;display:none;overflow:hidden}
 .character{position:absolute;bottom:0;width:auto;object-fit:contain;pointer-events:none}
-#introApostol{left:4%;height:min(56vh,56vw);max-height:68%;transform:translateX(-130%) scaleX(-1);opacity:0}
-#someone{right:4%;height:min(58vh,58vw);max-height:70%;transform:translateX(130%);opacity:0}
+#introApostol{left:4%;height:min(44.8vh,44.8vw);max-height:54.4%;transform:translateX(-130%) scaleX(-1);opacity:0}
+#someone{right:4%;height:min(46.4vh,46.4vw);max-height:56%;transform:translateX(130%);opacity:0}
 #intro.active #introApostol{animation:enterLeft 1s steps(24,end) .1s forwards}
 #intro.active #someone{animation:enterRight 1s steps(24,end) .1s forwards}
 @keyframes enterLeft{to{transform:translateX(0) scaleX(-1);opacity:1}}
@@ -38,9 +38,9 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #streetPrompt span{pointer-events:auto;cursor:pointer}
 #world{position:absolute;inset:0;display:none;overflow:hidden;background:#111}
 #worldBg{position:absolute;inset:0;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
-#worldApostol{position:absolute;z-index:3;bottom:0;left:0;height:min(58vh,68%);max-width:38vw;width:auto;object-fit:contain;transform:scaleX(1);transform-origin:center bottom}
-#fist{position:absolute;z-index:2;left:0;top:0;width:clamp(90px,18vw,220px);height:auto;object-fit:contain;display:none;pointer-events:none;transform-origin:center}
-#testTarget{position:absolute;z-index:2;left:64%;bottom:12%;width:clamp(54px,8vw,82px);height:clamp(76px,15vh,112px);background:#050505;border:2px solid #ddd;display:none;pointer-events:none}
+#worldApostol{position:absolute;z-index:3;bottom:0;left:0;height:min(46.4vh,54.4%);max-width:30.4vw;width:auto;object-fit:contain;transform:scaleX(1);transform-origin:center bottom}
+#fist{position:absolute;z-index:2;left:0;top:0;width:clamp(72px,14.4vw,176px);height:auto;object-fit:contain;display:none;pointer-events:none;transform-origin:center}
+#testTarget{position:absolute;z-index:2;left:64%;bottom:12%;width:clamp(43px,6.4vw,65.6px);height:clamp(61px,12vh,89.6px);background:#050505;border:2px solid #ddd;display:none;pointer-events:none}
 #testTarget.hit{background:#d00000;border-color:#ffb0b0}
 #controls{position:absolute;z-index:8;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 5vw;pointer-events:none}
 .controlGroup{display:flex;gap:12px;pointer-events:auto}
@@ -48,24 +48,24 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #attack{width:clamp(70px,12vw,92px);height:clamp(70px,12vw,92px);font-size:15px}
 #forestCut{position:absolute;z-index:10;inset:0;display:none;overflow:hidden}
 #forestDim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
-#tokaev{position:absolute;z-index:2;right:13%;bottom:0;height:min(57vh,70%);width:auto;object-fit:contain;transform:scaleX(-1)}
-#tree{position:absolute;z-index:1;right:7%;bottom:0;height:min(44vh,56%);width:auto;object-fit:contain}
-#forestApostol{position:absolute;z-index:3;left:0;bottom:0;height:min(54vh,65%);width:auto;object-fit:contain;transform:translateX(-120%)}
-#dealMoney,#dealTree{position:absolute;z-index:5;width:clamp(45px,9vw,100px);height:auto;display:none;pointer-events:none}
-#dealMoney{left:0;bottom:40%}#dealTree{right:0;bottom:34%;width:clamp(50px,10vw,110px)}
+#tokaev{position:absolute;z-index:2;right:13%;bottom:0;height:min(45.6vh,56%);width:auto;object-fit:contain;transform:scaleX(-1)}
+#tree{position:absolute;z-index:1;right:7%;bottom:0;height:min(35.2vh,44.8%);width:auto;object-fit:contain}
+#forestApostol{position:absolute;z-index:3;left:0;bottom:0;height:min(43.2vh,52%);width:auto;object-fit:contain;transform:translateX(-120%)}
+#dealMoney,#dealTree{position:absolute;z-index:5;width:clamp(36px,7.2vw,80px);height:auto;display:none;pointer-events:none}
+#dealMoney{left:0;bottom:40%}#dealTree{right:0;bottom:34%;width:clamp(40px,8vw,88px)}
 #fade{position:absolute;z-index:30;inset:0;background:#000;opacity:0;pointer-events:none}
 #redFlash{position:absolute;z-index:40;inset:0;background:#c00000;opacity:0;pointer-events:none}
-#entity{position:absolute;z-index:7;right:-40%;bottom:0;height:min(68vh,82%);width:auto;object-fit:contain;display:none}
+#entity{position:absolute;z-index:7;right:-40%;bottom:0;height:min(54.4vh,65.6%);width:auto;object-fit:contain;display:none}
 #sound{display:none}
 @media(max-width:600px){
  #links a{font-size:clamp(18px,5vw,24px)}
- #introApostol{left:-2%;height:43vh;max-height:55%;max-width:48vw}
- #someone{right:-2%;height:45vh;max-height:58%;max-width:49vw}
+ #introApostol{left:-2%;height:34.4vh;max-height:44%;max-width:38.4vw}
+ #someone{right:-2%;height:36vh;max-height:46.4%;max-width:39.2vw}
  #bubble{width:92vw;padding:13px 15px;font-size:clamp(14px,3.8vw,19px)}
- #worldApostol{height:46vh;max-width:52vw}
- #tokaev{height:49vh;right:7%}
- #tree{height:35vh;right:2%}
- #forestApostol{height:46vh}
+ #worldApostol{height:36.8vh;max-width:41.6vw}
+ #tokaev{height:39.2vh;right:7%}
+ #tree{height:28vh;right:2%}
+ #forestApostol{height:36.8vh}
  #controls{padding:0 4vw}
 }
 </style>
@@ -73,7 +73,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 <body>
 <div id="game">
  <div id="house"></div>
- <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.0.8</div></div>
+ <div id="menu"><nav id="links"><a href="#" id="play">ИГРАТЬ</a><a href="https://t.me/pepen40" target="_blank" rel="noopener noreferrer">ТЕЛЕГРАМ</a></nav><div id="version">v1.0.9</div></div>
  <section id="intro">
   <img id="introApostol" class="character" src="apostol.png" alt="">
   <img id="someone" class="character" src="someone.png" alt="">
@@ -179,7 +179,7 @@ function attack(){
  fist.style.transform="scaleX("+(flip*1.65)+")";
  const punch=fist.animate([
   {transform:"translateX(0) scaleX("+(flip*1.65)+")"},
-  {transform:"translateX("+(dir*150)+"px) scaleX("+(flip*1.65)+")"},
+  {transform:"translateX("+(dir*120)+"px) scaleX("+(flip*1.65)+")"},
   {transform:"translateX(0) scaleX("+(flip*1.65)+")"}
  ],{duration:420,iterations:1,easing:"steps(10,end)"});
  if(window.punchCheck)clearInterval(window.punchCheck);
