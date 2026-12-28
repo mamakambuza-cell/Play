@@ -245,7 +245,7 @@ function enterTamaevRoom(){
  $("crates").style.display="none";$("crateHint").style.display="none";
  $("worldBg").style.backgroundImage='url("podval4.png")';
  $("worldBg").style.backgroundPosition="center";$("worldBg").style.backgroundSize="285.714% 100%";
- $("worldApostol").style.display="block";$("tamaev").src="tamaev1.png";$("tamaev").style.display="block";
+ $("worldApostol").style.display="block";setApostolPosition(held||1);updateBasementCamera();$("tamaev").src="tamaev1.png";$("tamaev").style.display="block";
  tamaevX=world.clientWidth*.76;tamaevHealth=100;tamaevMoveDir=-1;tamaevMovePhase=0;$("tamaev").classList.remove("hit");$("tamaev").style.left=tamaevX+"px";$("tamaev").style.right="auto";
  $("projectiles").innerHTML="";enemyShots=[];tamaevLastShot=performance.now()-3600;tamaevActive=true;
 }
