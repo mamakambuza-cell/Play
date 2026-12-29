@@ -279,9 +279,9 @@ function updateBasementCamera(){
  if(enemy&&enemy.style.display!=="none")enemy.style.left=(tamaevX-offset)+"px";
 }
 function updateTamaev(){
- const el=$("tamaev");if(!tamaevActive||el.style.display==="none")return;
  const offset=basementCameraOffset();
  for(let i=meatDrops.length-1;i>=0;i--){const drop=meatDrops[i];if(!drop.isConnected){meatDrops.splice(i,1);continue;}drop.style.left=(Number(drop.dataset.worldX)-offset)+"px";}
+ const el=$("tamaev");if(!tamaevActive||el.style.display==="none")return;
  const playerX=offset+world.clientWidth*.35;
  const gap=tamaevX-playerX;
  // Тамаев активно перемещается, обходит Апостола и не застревает вплотную к нему.
