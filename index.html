@@ -64,6 +64,8 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #crateTop.falling{animation:crateFall 1s steps(24,end) forwards}
 @keyframes crateFall{to{bottom:0;transform:rotate(0deg)}}
 #crateHint{position:absolute;z-index:16;left:50%;bottom:clamp(112px,18vh,165px);transform:translateX(-50%);width:min(92vw,760px);padding:10px 14px;text-align:center;color:#fff;font:clamp(17px,2.7vw,26px) Arial,sans-serif;text-shadow:0 2px 5px #000;background:#111b;border:1px solid #ffffff55;border-radius:10px;display:none;pointer-events:none}
+#tamaevAftermath{position:absolute;z-index:35;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:24px;padding:24px;text-align:center;background:#000b;color:#fff;font:clamp(22px,4.2vw,38px) Arial,sans-serif;text-shadow:0 2px 6px #000}
+#tamaevAftermath button{font:clamp(17px,2.5vw,24px) Arial,sans-serif;padding:15px 30px;border:1px solid #ffffff88;border-radius:8px;background:#dedede;color:#111;cursor:pointer}
 #deadScreen{position:absolute;z-index:80;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:24px;background:#000e;color:#fff;font:clamp(30px,6vw,58px) Arial,sans-serif}
 #deadScreen button{font:20px Arial,sans-serif;padding:14px 26px;background:#eee;color:#111;border:0}
 #forestCut{position:absolute;z-index:10;inset:0;display:none;overflow:hidden}
@@ -132,7 +134,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
    <img id="dealTree" src="elka.png" alt="">
    <div id="forestBubble" class="bubble"></div>
   </div>
-  <img id="entity" src="entity.png" alt=""><img id="tamaev" src="tamaev1.png" alt=""><div id="projectiles"></div>
+  <img id="entity" src="entity.png" alt=""><img id="tamaev" src="tamaev1.png" alt=""><div id="projectiles"></div><div id="tamaevAftermath"><div>хм… тупик. мне некуда деваться кроме того как выпрыгнуть в окно.</div><button id="jumpOutWindow">ВЫПРЫГНУТЬ</button></div>
   <div id="crates"><div id="crateTop" class="crate"></div><div id="crateBottom" class="crate"></div></div><div id="crateHint">бляя каробки.. надо их розьебать как то.</div>
   <div id="controls">
    <div class="controlGroup"><button class="ctrl" id="left" aria-label="Влево">◀</button><button class="ctrl" id="right" aria-label="Вправо">▶</button></div>
@@ -201,6 +203,21 @@ function startDirectBasement(){
  setApostolPosition(1);
 }
 $("play").onclick=e=>{e.preventDefault();startDirectBasement()};tap.onclick=nextIntro;
+$("jumpOutWindow").onclick=()=>{
+ $("tamaevAftermath").style.display="none";
+ $("worldBg").style.backgroundImage='url("street21.png")';
+ $("worldBg").style.backgroundPosition="center";
+ $("worldBg").style.backgroundSize="100% 100%";
+ $("worldBg").style.backgroundRepeat="no-repeat";
+ $("tamaev").style.display="none";
+ $("worldApostol").style.display="block";
+ $("worldApostol").style.bottom="0";
+ $("worldApostol").style.left="8%";
+ $("worldApostol").style.opacity="1";
+ $("worldApostol").style.transform="translate3d(0,0,0) scaleX(1)";
+ $("projectiles").innerHTML="";enemyShots=[];meatDrops.length=0;
+ basementStage=7;held=0;
+};
 function enterStreet(){streetPrompt.classList.remove("show");intro.style.display="none";world.style.display="block";loc=0;pos=0;renderWorld()}
 $("streetAction").onclick=enterStreet;
 function setApostolPosition(facing){
@@ -376,7 +393,7 @@ function attack(){
    enemy.classList.remove("hit");void enemy.offsetWidth;enemy.classList.add("hit");
    enemy.style.filter="brightness(0) saturate(100%) invert(14%) sepia(100%) saturate(7000%) hue-rotate(0deg) brightness(115%)";
    clearTimeout(enemy._hitFlashTimer);enemy._hitFlashTimer=setTimeout(()=>{enemy.classList.remove("hit");enemy.style.filter="";},220);
-   if(tamaevHealth===0){tamaevActive=false;enemyShots.forEach(p=>p.el.remove());enemyShots=[];enemy.style.display="none";showExplosion(tamaevX+enemy.offsetWidth*.3,world.clientHeight*.55);}
+   if(tamaevHealth===0){tamaevActive=false;enemyShots.forEach(p=>p.el.remove());enemyShots=[];enemy.style.display="none";showExplosion(tamaevX+enemy.offsetWidth*.3,world.clientHeight*.55);held=0;$("controls").style.display="none";setTimeout(()=>{$("tamaevAftermath").style.display="flex";},650);}
   }
  }
  if(basementStage===5&&$("crates").style.display==="block"){const dir=held||($("worldApostol").style.transform.includes("-1")?1:-1);setTimeout(()=>hitCrate(dir>0?1:-1),180);}
