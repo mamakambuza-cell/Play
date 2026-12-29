@@ -323,7 +323,8 @@ function setupStreetBattle(){
 function updateStreetBattleObjects(){
  const offset=basementCameraOffset();
  streetAshhabs.forEach(e=>{const el=$(e.id);if(el.style.display!=="none")el.style.left=(e.x-offset)+"px";});
- const hostage=$("streetHostage");if(hostage.style.display!=="none"){hostage.style.left=(world.clientWidth*3.38-offset)+"px";const topEnemy=$("streetAshhabTop");topEnemy.style.left=(world.clientWidth*3.38+hostage.offsetWidth*.5-topEnemy.offsetWidth*.5-offset)+"px";topEnemy.style.bottom=hostage.offsetHeight+"px";}
+ const hostage=$("streetHostage");if(hostage.style.display!=="none"){hostage.style.left=(world.clientWidth*3.38-offset)+"px";const topEnemy=$("streetAshhabTop");topEnemy.style.left=(world.clientWidth*3.38+hostage.offsetWidth*.65*.5-topEnemy.offsetWidth*.65*.5-offset)+"px";topEnemy.style.bottom=(hostage.offsetHeight*.65)+"px";}
+ meatDrops.forEach(drop=>{if(drop.isConnected&&drop.dataset.worldX)drop.style.left=(Number(drop.dataset.worldX)-offset)+"px";});
  const bubble=$("streetArrestBubble");if(bubble.style.display!=="none"){bubble.style.left=(world.clientWidth*3.38-offset+hostage.offsetWidth*.15)+"px";bubble.style.top=Math.max(8,world.clientHeight-hostage.offsetHeight-72)+"px";}
  if(streetArrestEscapeActive){streetArrestEscapeX-=world.clientWidth*.04;$("streetArrestEscape").style.left=(streetArrestEscapeX-offset)+"px";if(streetArrestEscapeX+ $("streetArrestEscape").offsetWidth<offset-20){streetArrestEscapeActive=false;$("streetArrestEscape").style.display="none";}}
 }
@@ -344,6 +345,12 @@ function updateStreetBattle(){
   if(p.x<offset-30||p.x>offset+world.clientWidth+30||p.y< -20||p.y>world.clientHeight+20){p.el.remove();streetLaserShots.splice(i,1);}
  }
  updateStreetBattleObjects();
+}
+function fireStreetTamaevShot(enemy){
+ const wr=world.getBoundingClientRect(),shooter=$(enemy.id),sr=shooter.getBoundingClientRect(),player=$("worldApostol").getBoundingClientRect(),offset=basementCameraOffset();
+ const startX=enemy.x+shooter.offsetWidth*.5,startY=sr.top-wr.top+sr.height*.46,targetX=offset+player.left-wr.left+player.width*.5,targetY=player.top-wr.top+player.height*.48,dx=targetX-startX,dy=targetY-startY,len=Math.max(1,Math.hypot(dx,dy)),speed=5.2;
+ const shot=document.createElement("img");shot.className="enemyShot";shot.src="snaryad.png";$("projectiles").appendChild(shot);shot.style.left=(startX-offset)+"px";shot.style.top=startY+"px";streetLaserShots.push({el:shot,x:startX,y:startY,vx:dx/len*speed,vy:dy/len*speed});
+ const audio=$("tamaevShotSound");if(audio){try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}}
 }
 function fireStreetLaser(enemy){
  const wr=world.getBoundingClientRect(),shooter=$(enemy.id),sr=shooter.getBoundingClientRect(),player=$("worldApostol").getBoundingClientRect();
