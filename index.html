@@ -144,7 +144,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
   <img class="streetBlock" id="streetBrick2" src="brick.png" alt="">
   <img class="streetBlock" id="streetBrick3" src="brick.png" alt="">
   <img id="streetToy" src="igrushka.png" alt=""><div id="streetPickup">вы забрали игрушку</div>
-  <img id="streetHostage" src="arest1.png" alt=""><div id="streetArrestBubble"></div><img class="streetAshhab" id="streetAshhabLeft" src="tamaev1.png" alt=""><img class="streetAshhab" id="streetAshhabTop" src="tamaev2.png" alt=""><img class="streetAshhab" id="streetAshhabRight" src="tamaev1.png" alt=""><img id="streetArrestEscape" src="arest2.png" alt="">
+  <img id="streetHostage" src="arest1.png" alt=""><div id="streetArrestBubble"></div><img class="streetAshhab" id="streetAshhabLeft" src="tamaev1.png" alt=""><img class="streetAshhab" id="streetAshhabTop" src="tamaev1.png" alt=""><img class="streetAshhab" id="streetAshhabRight" src="tamaev1.png" alt=""><img id="streetArrestEscape" src="arest2.png" alt="">
   <img id="worldApostol" src="apostol.png" alt=""><div id="blinkOverlay" aria-hidden="true"><div></div><div></div></div>
   <img id="fist" src="fist.png" alt="">
   <div id="forestCut">
@@ -327,11 +327,14 @@ function updateStreetBattleObjects(){
  const bubble=$("streetArrestBubble");if(bubble.style.display!=="none"){bubble.style.left=(world.clientWidth*3.38-offset+hostage.offsetWidth*.15)+"px";bubble.style.top=Math.max(8,world.clientHeight-hostage.offsetHeight-72)+"px";}
  if(streetArrestEscapeActive){streetArrestEscapeX-=5.5;$("streetArrestEscape").style.left=(streetArrestEscapeX-offset)+"px";if(streetArrestEscapeX+ $("streetArrestEscape").offsetWidth<offset-20){streetArrestEscapeActive=false;$("streetArrestEscape").style.display="none";}}
 }
+function setStreetTamaevAttackPose(){
+ streetAshhabs.forEach(e=>{if(e.hp<=0)return;const el=$(e.id);el.src="tamaev2.png";clearTimeout(el._attackPoseTimer);el._attackPoseTimer=setTimeout(()=>{if(e.hp>0)el.src="tamaev1.png";},850);});
+}
 function updateStreetBattle(){
  if(streetArrestEscapeActive&&!streetBattleStarted){updateStreetBattleObjects();return;}
  if(!streetBattleStarted||streetRescueCutscene)return;
  const now=performance.now(),offset=basementCameraOffset();
- if(now-streetLaserLastShot>3100){streetLaserLastShot=now;const shooter=streetAshhabs[1];if(shooter&&shooter.hp>0)fireStreetLaser(shooter);}
+ if(now-streetLaserLastShot>3100){streetLaserLastShot=now;const shooter=streetAshhabs[1];if(shooter&&shooter.hp>0){setStreetTamaevAttackPose();fireStreetLaser(shooter);}}
  for(let i=streetLaserShots.length-1;i>=0;i--){
   const p=streetLaserShots[i];p.x+=p.vx;p.y+=p.vy;p.el.style.left=(p.x-offset)+"px";p.el.style.top=p.y+"px";
   const r=p.el.getBoundingClientRect(),player=playerDamageRect();
