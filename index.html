@@ -234,7 +234,7 @@ function moveStep(){
  }
  // Подвал 2 — отдельная сцена ожидания. Апостол не двигается, пока не нажата «Идти».
  if(basementStage===2||basementStage===3){held=0;return;}
- if(basementStage===4){if(held>0){pos+=held*.65;setApostolPosition(held);if(apostolFullyOutsideRightEdge()){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
+ if(basementStage===4){if(held>0){pos+=held*1.3;setApostolPosition(held);if(apostolFullyOutsideRightEdge()){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
  if(basementStage===5){if(held&&!dead){const old=pos;pos+=held*1.5;setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;return;}if(crateHits>=6&&held>0&&apostolFullyOutsideRightEdge()){held=0;basementStage=6;pos=0;enterTamaevRoom();}}return;}
  if(basementStage===6){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);updateBasementCamera();}return;}
  if(basementStage!==0)return;
@@ -262,9 +262,9 @@ function enterTamaevRoom(){
  $("crates").style.display="none";$("crateHint").style.display="none";
  $("worldBg").style.backgroundImage='url("podval4.png")';
  $("worldBg").style.backgroundPosition="center";$("worldBg").style.backgroundSize="285.714% 100%";
- $("worldApostol").style.display="block";setApostolPosition(held||1);updateBasementCamera();$("tamaev").src="tamaev1.png";$("tamaev").style.display="block";
+ $("worldApostol").style.display="block";$("worldApostol").style.bottom="-1.5%";setApostolPosition(held||1);updateBasementCamera();$("tamaev").src="tamaev1.png";$("tamaev").style.display="block";
  tamaevX=world.clientWidth*.76;tamaevHealth=250;tamaevMoveDir=-1;tamaevMovePhase=0;$("tamaev").classList.remove("hit");$("tamaev").style.left=tamaevX+"px";$("tamaev").style.right="auto";
- $("projectiles").innerHTML="";enemyShots=[];tamaevLastShot=performance.now()-3600;tamaevActive=true;
+ $("projectiles").innerHTML="";enemyShots=[];meatDrops.length=0;tamaevLastShot=performance.now()-3600;tamaevActive=true;
 }
 function basementCameraOffset(){
  const maxOffset=Math.max(0,world.clientWidth*(2.85714-1));
@@ -281,6 +281,7 @@ function updateBasementCamera(){
 function updateTamaev(){
  const el=$("tamaev");if(!tamaevActive||el.style.display==="none")return;
  const offset=basementCameraOffset();
+ for(let i=meatDrops.length-1;i>=0;i--){const drop=meatDrops[i];if(!drop.isConnected){meatDrops.splice(i,1);continue;}drop.style.left=(Number(drop.dataset.worldX)-offset)+"px";}
  const playerX=offset+world.clientWidth*.35;
  const gap=tamaevX-playerX;
  // Тамаев активно перемещается, обходит Апостола и не застревает вплотную к нему.
@@ -331,16 +332,18 @@ function fireTamaevShot(facingLeft){
  const audio=$("tamaevShotSound");try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}
  clearTimeout(el._shootSpriteTimer);el._shootSpriteTimer=setTimeout(()=>{if(tamaevActive)el.src="tamaev1.png";},700);
 }
+const meatDrops=[];
 function spawnMeatDrop(enemy){
- const wr=world.getBoundingClientRect(),er=enemy.getBoundingClientRect();
+ const er=enemy.getBoundingClientRect();
  const drop=document.createElement("div");
  drop.className="meatDrop type"+(1+Math.floor(Math.random()*3));
- const width=world.clientWidth;
- const x=Math.max(8,Math.min(width-52,er.left-wr.left+er.width*(.25+Math.random()*.5)));
- drop.style.left=x+"px";
+ const worldX=tamaevX+er.width*(.25+Math.random()*.5);
+ drop.dataset.worldX=worldX;
+ drop.style.left=(worldX-basementCameraOffset())+"px";
  drop.style.top=Math.max(0,world.clientHeight-(18+Math.random()*12))+"px";
  $("projectiles").appendChild(drop);
- setTimeout(()=>{drop.classList.add("fading");setTimeout(()=>drop.remove(),420);},5600);
+ meatDrops.push(drop);
+ setTimeout(()=>{drop.classList.add("fading");setTimeout(()=>{drop.remove();const i=meatDrops.indexOf(drop);if(i>=0)meatDrops.splice(i,1);},420);},5600);
 }
 function showExplosion(x,y){
  const scene=$("world");scene.classList.remove("shake");void scene.offsetWidth;scene.classList.add("shake");
