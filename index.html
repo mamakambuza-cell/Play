@@ -189,7 +189,7 @@ let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIn
 let blinkElapsed=0,blinkLast=performance.now(),blinkActive=false,blinkPenalty=0,guyLineIndex=0;
 let health=100,lastHealthTick=performance.now(),damageMark=0,crateHits=0,crateTopFalling=false,crateTopLanded=false,crateImpactResolved=false,crateHintTimer=0,dead=false;
 let jumpHeight=0,jumpStarted=0,jumpDuration=900,tamaevX=0,tamaevLastShot=0,enemyShots=[],tamaevActive=false,tamaevHealth=250,tamaevMoveDir=-1,tamaevMovePhase=0;
-let streetAshhabs=[],streetLaserShots=[],streetBattleStarted=false,streetArrestBubbleTimer=0,streetLaserLastShot=0,streetRescueCutscene=false,streetArrestEscapeActive=false,streetArrestNoBack=false,streetArrestEscapeX=0,streetLastPunchAt=0;
+let streetAshhabs=[],streetLaserShots=[],streetBattleStarted=false,streetArrestBubbleTimer=0,streetLaserLastShot=0,streetRescueCutscene=false,streetArrestEscapeActive=false,streetArrestNoBack=false,streetArrestEscapeX=0,streetLastPunchAt=0,streetPunchRepeatTimer=0;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -377,6 +377,7 @@ function hitStreetAshhab(){
  if(streetAshhabs.every(e=>e.hp<=0)){startArrestRescueCutscene();}
 }
 function startArrestRescueCutscene(){
+ if(streetPunchRepeatTimer){clearInterval(streetPunchRepeatTimer);streetPunchRepeatTimer=0;}
  streetRescueCutscene=true;streetBattleStarted=false;clearInterval(streetArrestBubbleTimer);held=0;cutsceneActive=true;$("controls").style.display="none";
  $("streetArrestBubble").style.display="none";$("streetHostage").src="arest2.png";
  streetLaserShots.forEach(p=>p.el.remove());streetLaserShots=[];
@@ -555,7 +556,8 @@ function attack(){
 $("left").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(-1)});
 $("right").addEventListener("pointerdown",e=>{e.preventDefault();setDirection(1)});
 ["left","right"].forEach(id=>{const b=$(id);["pointerup","pointercancel","pointerleave"].forEach(ev=>b.addEventListener(ev,()=>setDirection(0)))});
-$("attack").addEventListener("pointerdown",e=>{e.preventDefault();attack()});
+$("attack").addEventListener("pointerdown",e=>{e.preventDefault();attack();if(basementStage===7&&streetBattleStarted){if(streetPunchRepeatTimer)clearInterval(streetPunchRepeatTimer);streetPunchRepeatTimer=setInterval(()=>{if(basementStage!==7||!streetBattleStarted||dead){clearInterval(streetPunchRepeatTimer);streetPunchRepeatTimer=0;return;}attack();},190);}});
+["pointerup","pointercancel","pointerleave"].forEach(ev=>window.addEventListener(ev,()=>{if(streetPunchRepeatTimer){clearInterval(streetPunchRepeatTimer);streetPunchRepeatTimer=0;}}));
 $("jump").addEventListener("pointerdown",e=>{e.preventDefault();jump()});
 $("blinkButton").addEventListener("pointerdown",e=>{e.preventDefault();blinkNow()});
 window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){blinkNow();return;}if(cutsceneActive)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space"){e.preventDefault();if(basementStage===6)attack();else jump();}if(e.key.toLowerCase()==="f")attack()});
