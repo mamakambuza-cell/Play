@@ -352,7 +352,7 @@ function setupStreetBattle(){
  updateStreetBattleObjects();
 }
 function updateStreetBattleObjects(){
- const offset=basementCameraOffset();
+ const offset=basementCameraOffset(),gate=$("streetWallGate");gate.style.left=(world.clientWidth*3.88-offset)+"px";gate.style.width=(world.clientWidth*.34)+"px";
  streetAshhabs.forEach(e=>{const el=$(e.id);if(el.style.display!=="none")el.style.left=(e.x-offset)+"px";});
  const hostage=$("streetHostage");if(hostage.style.display!=="none"){hostage.style.left=(world.clientWidth*3.38-offset)+"px";const topEnemy=$("streetAshhabTop");topEnemy.style.left=(world.clientWidth*3.38+hostage.offsetWidth*.65*.5-topEnemy.offsetWidth*.65*.5-offset)+"px";topEnemy.style.bottom=(hostage.offsetHeight*.65)+"px";}
  meatDrops.forEach(drop=>{if(drop.isConnected&&drop.dataset.worldX)drop.style.left=(Number(drop.dataset.worldX)-offset)+"px";});
