@@ -221,16 +221,21 @@ function renderWorld(){
 }
 let cutsceneActive=false;
 function setDirection(d){if(cutsceneActive)return;held=d;if(d)setApostolPosition(d)}
+function apostolFullyOutsideRightEdge(){
+ const player=$("worldApostol").getBoundingClientRect();
+ const bounds=world.getBoundingClientRect();
+ return player.left>=bounds.right;
+}
 function moveStep(){
  if(basementStage===1){
-  if(held){pos=Math.max(0,Math.min(120,pos+held*1.5));setApostolPosition(held);}
-  if(pos>=135){held=0;enterBasementHall();}
+  if(held){pos+=held*1.5;setApostolPosition(held);}
+  if(held>0&&apostolFullyOutsideRightEdge()){held=0;enterBasementHall();}
   return;
  }
  // Подвал 2 — отдельная сцена ожидания. Апостол не двигается, пока не нажата «Идти».
  if(basementStage===2||basementStage===3){held=0;return;}
- if(basementStage===4){if(held>0){pos=Math.min(120,pos+held*.65);setApostolPosition(held);if(pos>=135){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
- if(basementStage===5){if(held&&!dead){const old=pos;pos=Math.max(0,Math.min(120,pos+held*1.5));setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;return;}if(crateHits>=6&&pos>=135){held=0;basementStage=6;pos=0;enterTamaevRoom();}}return;}
+ if(basementStage===4){if(held>0){pos+=held*.65;setApostolPosition(held);if(apostolFullyOutsideRightEdge()){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
+ if(basementStage===5){if(held&&!dead){const old=pos;pos+=held*1.5;setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;return;}if(crateHits>=6&&held>0&&apostolFullyOutsideRightEdge()){held=0;basementStage=6;pos=0;enterTamaevRoom();}}return;}
  if(basementStage===6){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);updateBasementCamera();}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
