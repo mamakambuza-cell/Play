@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;font-family:Arial,Helvetica,sans-serif;touch-action:none}
-#game{position:fixed;inset:0;overflow:hidden;background:#080808}
+#game{position:fixed;inset:0;overflow:hidden;background:#080808;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none; -webkit-tap-highlight-color:transparent}#game img,#game *{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 #house{position:absolute;inset:0;background:url("house.png") center/100% 100% no-repeat}
 #menu{position:absolute;inset:0;z-index:20;background:url("IMG_4313.jpeg") center/100% 100% no-repeat;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(7vh,28px)}
 #links{display:flex;flex-direction:column;align-items:center;gap:18px}
@@ -270,7 +270,7 @@ function moveStep(){
  }
  // Подвал 2 — отдельная сцена ожидания. Апостол не двигается, пока не нажата «Идти».
  if(basementStage===2||basementStage===3){held=0;return;}
- if(basementStage===4){if(held>0){pos+=held*1.3;setApostolPosition(held);if(apostolFullyOutsideRightEdge()){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
+ if(basementStage===4){if(held>0){pos+=held*1.3;setApostolPosition(held);if(apostolFullyOutsideRightEdge()){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 118%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
  if(basementStage===5){if(held&&!dead){const old=pos;pos+=held*1.5;setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;return;}if(crateHits>=6&&held>0&&apostolFullyOutsideRightEdge()){held=0;basementStage=6;pos=0;enterTamaevRoom();}}return;}
  if(basementStage===6||basementStage===7){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);updateBasementCamera();}if(basementStage===7)updateStreetGameplay();return;}
  if(basementStage!==0)return;
@@ -464,6 +464,7 @@ $("blinkButton").addEventListener("pointerdown",e=>{e.preventDefault();blinkNow(
 window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"){blinkNow();return;}if(cutsceneActive)return;if(e.key.toLowerCase()==="a"||e.key==="ArrowLeft")setDirection(-1);if(e.key.toLowerCase()==="d"||e.key==="ArrowRight")setDirection(1);if(e.code==="Space"){e.preventDefault();if(basementStage===6)attack();else jump();}if(e.key.toLowerCase()==="f")attack()});
 world.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button===0&&!e.target.closest("button")&&!cutsceneActive)attack()});
 window.addEventListener("keyup",e=>{if(["a","d","ArrowLeft","ArrowRight"].includes(e.key))setDirection(0)});
+["copy","cut","contextmenu","selectstart","dragstart"].forEach(type=>{$("game").addEventListener(type,e=>{e.preventDefault();return false;});});
 setInterval(moveStep,1000/24);
 setInterval(()=>{if(jumpStarted&&!dead){const t=(performance.now()-jumpStarted)/jumpDuration;if(t>=1){jumpHeight=0;jumpStarted=0;$("worldApostol").classList.remove("jumping");}else{jumpHeight=Math.sin(t*Math.PI)*world.clientHeight*.50;setApostolPosition(held||1);}}if(basementStage===6&&!dead)updateTamaev();},1000/24);
 const forestLines=[
