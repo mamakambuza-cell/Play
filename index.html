@@ -306,18 +306,18 @@ function enterTamaevRoom(){
  tamaevX=world.clientWidth*.76;tamaevHealth=250;tamaevMoveDir=-1;tamaevMovePhase=0;$("tamaev").classList.remove("hit");$("tamaev").style.left=tamaevX+"px";$("tamaev").style.right="auto";
  $("projectiles").innerHTML="";enemyShots=[];meatDrops.length=0;tamaevLastShot=performance.now()-3600;tamaevActive=true;
 }
-let streetBlockWorldX=[],streetParkourBlocks=[],streetGuyWorldX=0,streetGuyReady=false,streetGuyCutscene=false,streetGuyDialogueIndex=0,streetChapter3=false,streetPlatformY=0;
+let streetBlockWorldX=[],streetParkourBlocks=[],streetParkourDecor=[],streetGuyWorldX=0,streetGuyReady=false,streetGuyCutscene=false,streetGuyDialogueIndex=0,streetChapter3=false,streetPlatformY=0;
 let streetHits=0,streetToyActive=false,streetToyX=0,streetToyCollected=false,streetToyY=0,streetToyVY=0,streetToyRotation=0,streetParkourUnlocked=false,streetPlatformIndex=-1;
 function setupStreetParkour(){
- const layer=$("streetParkour");layer.innerHTML="";streetParkourBlocks=[];streetPlatformY=0;streetPlatformIndex=-1;
+ const layer=$("streetParkour");layer.innerHTML="";streetParkourBlocks=[];streetParkourDecor=[];streetPlatformY=0;streetPlatformIndex=-1;
  const w=world.clientWidth,h=world.clientHeight,defs=[[4.12,.025],[4.72,.105],[5.32,.185],[5.92,.265],[6.52,.345],[7.12,.425],[7.72,.505]];
  const bw=Math.max(150,Math.min(w*.17,220)),bh=Math.max(48,Math.min(h*.085,76));
  defs.forEach((d,i)=>{const el=document.createElement("div");el.className="parkourBlock";el.style.left=(w*d[0])+"px";el.style.bottom=(d[1]*100)+"%";el.style.width=bw+"px";el.style.height=bh+"px";el.style.backgroundImage='url("block.png")';el.style.backgroundSize="100% 100%";layer.appendChild(el);streetParkourBlocks.push({el,x:w*d[0],width:bw,height:bh,elevation:h*d[1]+bh,index:i});});
  const top=streetParkourBlocks[6],guardW=bw*.82,guardH=bh;
  // Широкая площадка продолжается под Гаем и даёт место для разговора после подъёма.
- const floor=document.createElement("div");floor.className="parkourBlock";floor.style.left=top.x+"px";floor.style.bottom=(top.elevation/h*100)+"%";floor.style.width=(bw*3.1)+"px";floor.style.height=bh+"px";floor.style.backgroundImage='url("block.png")';floor.style.backgroundSize="100% 100%";layer.appendChild(floor);
+ const floor=document.createElement("div");floor.className="parkourBlock";floor.style.left=top.x+"px";floor.style.bottom=(top.elevation/h*100)+"%";floor.style.width=(bw*3.1)+"px";floor.style.height=bh+"px";floor.style.backgroundImage='url("block.png")';floor.style.backgroundSize="100% 100%";layer.appendChild(floor);streetParkourDecor.push({el:floor,x:top.x});
  // Ограждающие блоки вокруг места, где стоит Гай.
- [[top.x+bw*2.35,top.elevation],[top.x+bw*1.35,top.elevation+bh*1.05],[top.x+bw*2.35,top.elevation+bh*1.05]].forEach(v=>{const el=document.createElement("div");el.className="parkourBlock";el.style.left=v[0]+"px";el.style.bottom=(v[1]/h*100)+"%";el.style.width=guardW+"px";el.style.height=guardH+"px";el.style.backgroundImage='url("block.png")';el.style.backgroundSize="100% 100%";layer.appendChild(el);});
+ [[top.x+bw*2.35,top.elevation],[top.x+bw*1.35,top.elevation+bh*1.05],[top.x+bw*2.35,top.elevation+bh*1.05]].forEach(v=>{const el=document.createElement("div");el.className="parkourBlock";el.style.left=v[0]+"px";el.style.bottom=(v[1]/h*100)+"%";el.style.width=guardW+"px";el.style.height=guardH+"px";el.style.backgroundImage='url("block.png")';el.style.backgroundSize="100% 100%";layer.appendChild(el);streetParkourDecor.push({el,x:v[0]});});
  streetGuyWorldX=top.x+bw*1.55;const guy=$("streetGuy");guy.style.display="block";guy.style.height="min(29vh,35%)";guy.style.maxWidth="19vw";guy.style.left=streetGuyWorldX+"px";guy.style.bottom=top.elevation+"px";streetGuyReady=false;$("streetTalk").style.display="none";$("streetUseWrap").style.display="none";
 }
 function unlockStreetParkour(){if(streetParkourUnlocked)return;streetParkourUnlocked=true;setupStreetParkour();const gate=$("streetWallGate");gate.style.display="block";gate.style.transition="transform 1.7s ease-in";void gate.offsetWidth;gate.style.transform="translateY(-110%)";setTimeout(()=>{gate.style.display="none";$("streetParkour").style.display="block";$("streetGuy").style.display="block";updateStreetParkour();},1750);}
@@ -338,7 +338,7 @@ function updateStreetPlatformPhysics(){
  }
 }
 function updateStreetParkour(){
- const off=basementCameraOffset();streetParkourBlocks.forEach(b=>b.el.style.left=(b.x-off)+"px");$("streetGuy").style.left=(streetGuyWorldX-off)+"px";
+ const off=basementCameraOffset();streetParkourBlocks.forEach(b=>b.el.style.left=(b.x-off)+"px");streetParkourDecor.forEach(b=>b.el.style.left=(b.x-off)+"px");$("streetGuy").style.left=(streetGuyWorldX-off)+"px";
  const p=$("worldApostol").getBoundingClientRect(),w=world.getBoundingClientRect(),px=off+p.left-w.left+p.width/2,near=streetParkourUnlocked&&streetPlatformIndex===streetParkourBlocks.length-1&&Math.abs(px-(streetGuyWorldX+$("streetGuy").offsetWidth/2))<world.clientWidth*.22;
  if(near&&!streetGuyReady&&!streetGuyCutscene){streetGuyReady=true;$("streetTalk").style.display="block";}else if(!near&&!streetGuyCutscene){streetGuyReady=false;$("streetTalk").style.display="none";}
 }
