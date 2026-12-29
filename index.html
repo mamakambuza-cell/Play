@@ -54,6 +54,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 .streetBlock{position:absolute;z-index:4;display:none;bottom:34%;width:clamp(82px,13.8vw,132px);height:clamp(76px,17.5vh,112px);object-fit:fill;pointer-events:none}
 #streetToy{position:absolute;z-index:5;width:clamp(46px,6.2vw,76px);height:clamp(46px,6.2vw,76px);aspect-ratio:1/1;object-fit:cover;object-position:center center;border-radius:50%;clip-path:circle(50% at 50% 50%);display:none;pointer-events:none;transform-origin:center;will-change:left,bottom,transform}
 #streetPickup{position:absolute;z-index:19;left:50%;top:38%;transform:translate(-50%,-50%);display:none;padding:0;background:transparent;border:0;border-radius:0;color:#fff;font:normal clamp(20px,3vw,30px) Arial,sans-serif;text-shadow:none;filter:none;pointer-events:none}
+.streetAshhab{position:absolute;z-index:4;display:none;width:clamp(76px,10vw,124px);height:auto;object-fit:contain;pointer-events:none;transform-origin:center bottom}.streetAshhab.hit{filter:brightness(1.8)}#streetHostage{position:absolute;z-index:2;display:none;width:clamp(105px,17vw,190px);height:auto;object-fit:contain;pointer-events:none}#streetArrestBubble{position:absolute;z-index:7;display:none;max-width:min(240px,55vw);padding:7px 11px;background:#f2f2f2;color:#111;border:1px solid #222;border-radius:13px;font:clamp(13px,2vw,18px)/1.2 Arial,sans-serif;text-align:center;box-shadow:0 2px 6px #0006;pointer-events:none}#streetArrestBubble:after{content:"";position:absolute;left:50%;bottom:-10px;border-width:10px 8px 0;border-style:solid;border-color:#f2f2f2 transparent transparent;transform:translateX(-50%)}.streetLaser{position:absolute;z-index:5;width:18px;height:7px;border-radius:50%;background:#ff2525;box-shadow:0 0 7px 3px #f22,0 0 18px 6px #f008;pointer-events:none}#streetArrestEscape{position:absolute;z-index:4;display:none;width:clamp(100px,17vw,190px);height:auto;object-fit:contain;pointer-events:none}
 #worldApostol{scale:.65;transform-origin:center bottom;position:absolute;z-index:3;bottom:0;left:0;height:min(46.4vh,54.4%);max-width:30.4vw;width:auto;object-fit:contain;transform:translate3d(0,0,0) scaleX(1);transform-origin:center bottom;will-change:transform}
 #fist{position:absolute;z-index:2;left:0;top:0;width:clamp(72px,14.4vw,176px);height:auto;object-fit:contain;display:none;pointer-events:none;transform-origin:center}
 #controls{position:absolute;z-index:8;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 5vw;pointer-events:none}
@@ -143,6 +144,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
   <img class="streetBlock" id="streetBrick2" src="brick.png" alt="">
   <img class="streetBlock" id="streetBrick3" src="brick.png" alt="">
   <img id="streetToy" src="igrushka.png" alt=""><div id="streetPickup">вы забрали игрушку</div>
+  <img id="streetHostage" src="arest1.png" alt=""><div id="streetArrestBubble"></div><img class="streetAshhab" id="streetAshhabLeft" src="someone.png" alt=""><img class="streetAshhab" id="streetAshhabTop" src="someone.png" alt=""><img class="streetAshhab" id="streetAshhabRight" src="someone.png" alt=""><img id="streetArrestEscape" src="arest2.png" alt="">
   <img id="worldApostol" src="apostol.png" alt=""><div id="blinkOverlay" aria-hidden="true"><div></div><div></div></div>
   <img id="fist" src="fist.png" alt="">
   <div id="forestCut">
@@ -162,13 +164,13 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
  </section>
  <section id="chapterScene">
   <div id="chapterNextBg"></div>
-  <img id="chapterApostol" src="apostol.png" alt="">
+  <img id="chapterApostol" src="apostol.png" alt=""><img id="chapterArrest" src="arest2.png" alt="" style="display:none;position:absolute;z-index:2;right:4%;bottom:0;height:min(43vh,54%);max-width:38vw;width:auto;object-fit:contain;">
   <div id="chapterDialogue">пиздец где я это что такое нахуй… и самое главное где моя елка?</div>
   <div id="chapterPrompt"><div id="chapterPromptText">из темного коридора слышен кашель. пройти?</div><button id="goDeeper">Идти</button></div>
   <div id="chapterDark"></div>
  </section>
  <div id="fade"></div><div id="redFlash"></div><div id="deadScreen"><div>ВЫ УМЕРЛИ</div><button id="restartGame">НАЧАТЬ ЗАНОВО</button></div>
- <audio id="sound" src="hurt_alarm.mp4" preload="auto"></audio><audio id="jumpSound" src="jump.mp3" preload="auto"></audio><audio id="tamaevShotSound" src="tamaev_shot.mp3" preload="auto"></audio><audio id="explosionSound" src="vzryv.mp3" preload="auto"></audio>
+ <audio id="sound" src="hurt_alarm.mp4" preload="auto"></audio><audio id="pewSound" src="pew.mp3" preload="auto"></audio><audio id="crySound" src="cry.mp3" preload="auto"></audio><audio id="jumpSound" src="jump.mp3" preload="auto"></audio><audio id="tamaevShotSound" src="tamaev_shot.mp3" preload="auto"></audio><audio id="explosionSound" src="vzryv.mp3" preload="auto"></audio>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -187,6 +189,7 @@ let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIn
 let blinkElapsed=0,blinkLast=performance.now(),blinkActive=false,blinkPenalty=0,guyLineIndex=0;
 let health=100,lastHealthTick=performance.now(),damageMark=0,crateHits=0,crateTopFalling=false,crateTopLanded=false,crateImpactResolved=false,crateHintTimer=0,dead=false;
 let jumpHeight=0,jumpStarted=0,jumpDuration=900,tamaevX=0,tamaevLastShot=0,enemyShots=[],tamaevActive=false,tamaevHealth=250,tamaevMoveDir=-1,tamaevMovePhase=0;
+let streetAshhabs=[],streetLaserShots=[],streetBattleStarted=false,streetArrestBubbleTimer=0,streetLaserLastShot=0,streetRescueCutscene=false,streetArrestEscapeActive=false,streetArrestNoBack=false,streetArrestEscapeX=0;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -238,7 +241,7 @@ $("jumpOutWindow").onclick=()=>{
  $("projectiles").innerHTML="";enemyShots=[];meatDrops.length=0;
  basementStage=7;pos=0;held=0;
  $("controls").style.display="flex";
- resetStreetObjects();setApostolPosition(1);updateBasementCamera();startStreetHint();
+ resetStreetObjects();setApostolPosition(1);updateBasementCamera();startStreetHint();setupStreetBattle();
 };
 function enterStreet(){streetPrompt.classList.remove("show");intro.style.display="none";world.style.display="block";loc=0;pos=0;renderWorld()}
 $("streetAction").onclick=enterStreet;
@@ -272,7 +275,7 @@ function moveStep(){
  if(basementStage===2||basementStage===3){held=0;return;}
  if(basementStage===4){if(held>0){pos+=held*1.3;setApostolPosition(held);if(apostolFullyOutsideRightEdge()){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 118%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
  if(basementStage===5){if(held&&!dead){const old=pos;pos+=held*1.5;setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;return;}if(crateHits>=6&&held>0&&apostolFullyOutsideRightEdge()){held=0;basementStage=6;pos=0;enterTamaevRoom();}}return;}
- if(basementStage===6||basementStage===7){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);updateBasementCamera();}if(basementStage===7)updateStreetGameplay();return;}
+ if(basementStage===6||basementStage===7){if(basementStage===7&&streetArrestNoBack&&held<0){held=0;return;}if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);updateBasementCamera();}if(basementStage===7){updateStreetGameplay();updateStreetBattle();}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
  const speed=loc===2?2.025:1.5;pos+=held*speed;
@@ -307,9 +310,85 @@ let streetHits=0,streetToyActive=false,streetToyX=0,streetToyCollected=false,str
 function resetStreetObjects(){streetBlockWorldX=[world.clientWidth*.55,world.clientWidth*.68,world.clientWidth*.81,world.clientWidth*.94];["streetBrick1","streetPrizeBlock","streetBrick2","streetBrick3"].forEach(id=>$(id).style.display="block");streetHits=0;streetToyActive=false;streetToyCollected=false;streetToyX=0;streetToyY=0;streetToyVY=0;streetToyRotation=0;window.streetJumpHit=false;$("streetToy").style.display="none";$("streetPickup").style.display="none";}
 function updateStreetObjects(offset){["streetBrick1","streetPrizeBlock","streetBrick2","streetBrick3"].forEach((id,i)=>{$(id).style.left=(streetBlockWorldX[i]-offset)+"px";});if(streetToyActive&&!streetToyCollected){const toy=$("streetToy");toy.style.left=(streetToyX-offset)+"px";toy.style.bottom=(16+streetToyY/world.clientHeight*100)+"%";toy.style.transform="rotate("+streetToyRotation+"deg)";}}
 function startStreetHint(){const hint=$("streetHint"),message="подойдите к хуйне и попрыгайте головой от туда выпрыгнет цыалковский";hint.style.display="block";hint.textContent="";let i=0;if(window.streetHintTimer)clearInterval(window.streetHintTimer);window.streetHintTimer=setInterval(()=>{i++;hint.textContent=message.slice(0,i);if(i>=message.length){clearInterval(window.streetHintTimer);setTimeout(()=>{hint.style.display="none";},10000);}},65);}
+function setupStreetBattle(){
+ streetAshhabs=[{id:"streetAshhabLeft",x:world.clientWidth*3.12,hp:3},{id:"streetAshhabTop",x:world.clientWidth*3.38,hp:3},{id:"streetAshhabRight",x:world.clientWidth*3.66,hp:3}];
+ streetAshhabs.forEach((e,i)=>{const el=$(e.id);el.style.display="block";el.style.left=e.x+"px";el.style.bottom=(i===1?"15%":"0");el.style.transform="scaleX(1)";});
+ const hostage=$("streetHostage");hostage.src="arest1.png";hostage.style.display="block";hostage.style.left=(world.clientWidth*3.38)+"px";hostage.style.bottom="0";
+ $("streetArrestBubble").style.display="block";streetBattleStarted=true;streetLaserLastShot=performance.now()+1200;
+ const lines=["вадыыы","спасите пытаются пронумеровать","ингредиенты 3","спасите!!!"];let n=0;
+ $("streetArrestBubble").textContent=lines[0];clearInterval(streetArrestBubbleTimer);
+ streetArrestBubbleTimer=setInterval(()=>{if(!streetBattleStarted)return;n=(n+1)%lines.length;$("streetArrestBubble").textContent=lines[n];},2800);
+ updateStreetBattleObjects();
+}
+function updateStreetBattleObjects(){
+ const offset=basementCameraOffset();
+ streetAshhabs.forEach(e=>{const el=$(e.id);if(el.style.display!=="none")el.style.left=(e.x-offset)+"px";});
+ const hostage=$("streetHostage");if(hostage.style.display!=="none")hostage.style.left=(world.clientWidth*3.38-offset)+"px";
+ const bubble=$("streetArrestBubble");if(bubble.style.display!=="none"){bubble.style.left=(world.clientWidth*3.38-offset+hostage.offsetWidth*.15)+"px";bubble.style.top=Math.max(8,world.clientHeight-hostage.offsetHeight-72)+"px";}
+ if(streetArrestEscapeActive){streetArrestEscapeX-=5.5;$("streetArrestEscape").style.left=(streetArrestEscapeX-offset)+"px";if(streetArrestEscapeX+ $("streetArrestEscape").offsetWidth<offset-20){streetArrestEscapeActive=false;$("streetArrestEscape").style.display="none";}}
+}
+function updateStreetBattle(){
+ if(!streetBattleStarted||streetRescueCutscene)return;
+ const now=performance.now(),offset=basementCameraOffset();
+ if(now-streetLaserLastShot>3100){streetLaserLastShot=now;const shooter=streetAshhabs[1];if(shooter&&shooter.hp>0)fireStreetLaser(shooter);}
+ for(let i=streetLaserShots.length-1;i>=0;i--){
+  const p=streetLaserShots[i];p.x+=p.vx;p.y+=p.vy;p.el.style.left=(p.x-offset)+"px";p.el.style.top=p.y+"px";
+  const r=p.el.getBoundingClientRect(),player=playerDamageRect();
+  if(rectsOverlap(r,player)){p.el.remove();streetLaserShots.splice(i,1);health=Math.max(0,health-14);updateHealthHud();showExplosion(r.left-world.getBoundingClientRect().left,r.top-world.getBoundingClientRect().top);if(health<=0)die();continue;}
+  if(p.x<offset-30||p.x>offset+world.clientWidth+30||p.y< -20||p.y>world.clientHeight+20){p.el.remove();streetLaserShots.splice(i,1);}
+ }
+ updateStreetBattleObjects();
+}
+function fireStreetLaser(enemy){
+ const wr=world.getBoundingClientRect(),shooter=$(enemy.id),sr=shooter.getBoundingClientRect(),player=$("worldApostol").getBoundingClientRect();
+ const x=enemy.x+shooter.offsetWidth*.5,y=sr.top-wr.top+sr.height*.23;
+ const tx=player.left-wr.left+player.width*.48,ty=player.top-wr.top+player.height*.38;
+ const dx=tx-(x-basementCameraOffset()),dy=ty-y,len=Math.max(1,Math.hypot(dx,dy)),speed=7.2;
+ const shot=document.createElement("div");shot.className="streetLaser";$("projectiles").appendChild(shot);shot.style.left=(x-basementCameraOffset())+"px";shot.style.top=y+"px";
+ streetLaserShots.push({el:shot,x,y,vx:dx/len*speed,vy:dy/len*speed});
+ const audio=$("pewSound");try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}
+}
+function hitStreetAshhab(){
+ if(!streetBattleStarted||streetRescueCutscene)return;
+ const a=$("worldApostol").getBoundingClientRect(),facing=held||(a.style.transform.includes("-1")?1:-1),playerX=basementCameraOffset()+world.clientWidth*.35;
+ const candidates=streetAshhabs.filter(e=>e.hp>0).sort((x,y)=>Math.abs(x.x-playerX)-Math.abs(y.x-playerX));
+ const target=candidates.find(e=>Math.abs(e.x-playerX)<world.clientWidth*.24&&(facing>0?e.x>=playerX-world.clientWidth*.06:e.x<=playerX+world.clientWidth*.06));
+ if(!target)return;
+ target.hp--;const el=$(target.id);el.classList.add("hit");setTimeout(()=>el.classList.remove("hit"),160);
+ if(target.hp<=0){el.style.display="none";}
+ if(streetAshhabs.every(e=>e.hp<=0)){startArrestRescueCutscene();}
+}
+function startArrestRescueCutscene(){
+ streetRescueCutscene=true;streetBattleStarted=false;clearInterval(streetArrestBubbleTimer);held=0;cutsceneActive=true;$("controls").style.display="none";
+ $("streetArrestBubble").style.display="none";$("streetHostage").src="arest2.png";
+ streetLaserShots.forEach(p=>p.el.remove());streetLaserShots=[];
+ setTimeout(()=>{
+  world.style.display="none";$("chapterScene").style.display="block";$("chapterScene").style.backgroundImage='url("street21.png")';
+  $("chapterApostol").style.display="block";$("chapterApostol").src="apostol.png";$("chapterApostol").style.left="3%";$("chapterApostol").style.transform="scaleX(-1)";
+  $("chapterArrest").style.display="block";$("chapterArrest").src="arest2.png";
+  arrestDialogueIndex=0;showArrestDialogue();
+ },550);
+}
+let arrestDialogueIndex=0;
+const arrestDialogue=[
+ {who:"arrest",text:"Спасибо, добрый молодец. Чем я могу быть тебе благодарен? Что тебе сделать такого?"},
+ {who:"apostol",text:"У меня украл ёлку «РџСЂРёРІРµС». Кто это такой и где его найти???"},
+ {who:"arrest",text:"Я… я не знаю, но теперь я свободен. Спасибо тебе!"},
+ {who:"apostol",text:"Ладно. Мне пора."}
+];
+function showArrestDialogue(){
+ const line=arrestDialogue[arrestDialogueIndex];$("chapterDialogue").style.display="block";$("chapterDialogue").textContent=line.text;$("chapterDialogue").className=line.who==="apostol"?"apostolLine":"guyLine";$("chapterScene").onclick=()=>{arrestDialogueIndex++;if(arrestDialogueIndex<arrestDialogue.length)showArrestDialogue();else finishArrestDialogue();};
+}
+function finishArrestDialogue(){
+ $("chapterScene").onclick=null;$("chapterScene").style.display="none";world.style.display="block";$("chapterDialogue").style.display="none";$("chapterArrest").style.display="none";
+ cutsceneActive=false;streetRescueCutscene=false;streetArrestNoBack=true;streetArrestEscapeActive=true;streetArrestEscapeX=world.clientWidth*3.38;
+ const runner=$("streetArrestEscape");runner.style.display="block";runner.style.left=(streetArrestEscapeX-basementCameraOffset())+"px";runner.style.bottom="0";
+ const cry=$("crySound");try{cry.currentTime=0;cry.play().catch(()=>{});}catch(e){}
+ $("controls").style.display="flex";held=0;
+}
 function updateStreetGameplay(){const offset=basementCameraOffset(),playerX=offset+world.clientWidth*.35,blockWidth=Math.max(82,Math.min(world.clientWidth*.138,132));if(jumpStarted>0&&!window.streetJumpHit&&!streetToyActive&&jumpHeight>world.clientHeight*.04){const hitIndex=streetBlockWorldX.findIndex(x=>Math.abs(playerX-(x+blockWidth/2))<blockWidth/2+world.clientWidth*.055);if(hitIndex>=0){window.streetJumpHit=true;jumpHeight=0;jumpStarted=0;setApostolPosition(held||1);$("worldApostol").classList.remove("jumping");const block=$(["streetBrick1","streetPrizeBlock","streetBrick2","streetBrick3"][hitIndex]);block.animate([{transform:"translateY(0)"},{transform:"translateY(-10px)"},{transform:"translateY(0)"}],{duration:190,easing:"steps(5,end)"});if(hitIndex===1){streetHits++;if(streetHits>=3){streetToyActive=true;const brickHeight=$("streetBrick1").getBoundingClientRect().height,brickSurfaceBottom=34+brickHeight/world.clientHeight*100;streetToyX=streetBlockWorldX[1]+(blockWidth-Math.max(46,Math.min(world.clientWidth*.062,76)))/2;streetToyY=(brickSurfaceBottom-16)/100*world.clientHeight;streetToyVY=0;$("streetToy").style.display="block";}}}}if(streetToyActive&&!streetToyCollected){const toy=$("streetToy"),lastEdge=streetBlockWorldX[3]+blockWidth;if(streetToyX+Math.max(46,Math.min(world.clientWidth*.062,76))<lastEdge){streetToyX+=2.6;const brickHeight=$("streetBrick1").getBoundingClientRect().height,brickSurfaceBottom=34+brickHeight/world.clientHeight*100;streetToyY=(brickSurfaceBottom-16)/100*world.clientHeight;}else{streetToyX+=1.1;streetToyY+=streetToyVY;streetToyVY-=.42;if(streetToyY<0)streetToyY=0;}streetToyRotation+=5.5;const toyScreenX=streetToyX-offset;if(Math.abs(toyScreenX-world.clientWidth*.35)<world.clientWidth*.07&&streetToyY<world.clientHeight*.13){streetToyCollected=true;toy.style.display="none";$("streetPickup").style.display="block";setTimeout(()=>{$("streetPickup").style.display="none";},3500);}}updateStreetObjects(offset);}
 function basementCameraOffset(){
- const sceneWidth=basementStage===7?world.clientWidth*3:world.clientWidth*2.85714;
+ const sceneWidth=basementStage===7?world.clientWidth*5:world.clientWidth*2.85714;
  const maxOffset=Math.max(0,sceneWidth-world.clientWidth);
  return maxOffset*Math.max(0,Math.min(100,pos))/100;
 }
@@ -318,7 +397,7 @@ function updateBasementCamera(){
  const bg=$("worldBg"),offset=basementCameraOffset();
  if(basementStage===7)updateStreetObjects(offset);
  if(basementStage===7){
-  bg.style.backgroundSize="100% 100%";
+  bg.style.backgroundSize="100% 118%";
   bg.style.backgroundRepeat="repeat-x";
   bg.style.backgroundPosition=(-offset)+"px center";
  }else{
@@ -421,6 +500,7 @@ function positionFist(){
 }
 function attack(){
  if(dead)return;
+ if(basementStage===7&&streetBattleStarted){hitStreetAshhab();return;}
  if(basementStage===6&&tamaevActive&&tamaevHealth>0){
   const enemy=$("tamaev"),player=$("worldApostol");
   const pr=player.getBoundingClientRect(),er=enemy.getBoundingClientRect();
