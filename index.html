@@ -38,12 +38,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 #streetPrompt span{pointer-events:auto;cursor:pointer}
 #world{position:absolute;inset:0;display:none;overflow:hidden;background:#111}
 #world.shake{animation:worldShake .22s steps(4,end)}@keyframes worldShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-3px,1px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-1px)}80%{transform:translate(2px,1px)}}
-.meatDrop{position:absolute;z-index:7;width:clamp(22px,3.8vw,42px);height:clamp(13px,2.2vw,24px);border:1px solid #4b1713;border-radius:48% 42% 52% 38%;box-shadow:0 2px 3px #0009;pointer-events:none;animation:meatToss .34s ease-out forwards}
-.meatDrop.type2{width:clamp(18px,3vw,34px);height:clamp(17px,2.8vw,31px);border-radius:58% 36% 50% 42%;transform:rotate(28deg)}
-.meatDrop.type3{width:clamp(28px,4.4vw,48px);height:clamp(11px,1.8vw,20px);border-radius:45% 55% 40% 60%;transform:rotate(-18deg)}
-.meatDrop.type1{background:radial-gradient(ellipse at 35% 30%,#e28b79 0 16%,#9f332d 42%,#581b19 100%)}
-.meatDrop.type2{background:radial-gradient(ellipse at 35% 25%,#efb1a0 0 15%,#b84c42 45%,#681f1b 100%)}
-.meatDrop.type3{background:linear-gradient(145deg,#d76b5c 0 24%,#84251f 25% 72%,#4a1715 100%)}
+.meatDrop{position:absolute;z-index:7;display:block;width:40px;height:40px;object-fit:contain;pointer-events:none;animation:meatToss .34s ease-out forwards}
 .meatDrop.fading{opacity:0;transition:opacity .4s ease}
 @keyframes meatToss{0%{translate:0 -24px;rotate:-25deg}65%{translate:0 4px;rotate:12deg}100%{translate:0 0;rotate:0deg}}
 #worldBg{position:absolute;inset:0;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
@@ -335,12 +330,18 @@ function fireTamaevShot(facingLeft){
 const meatDrops=[];
 function spawnMeatDrop(enemy){
  const er=enemy.getBoundingClientRect();
- const drop=document.createElement("div");
- drop.className="meatDrop type"+(1+Math.floor(Math.random()*3));
+ const type=1+Math.floor(Math.random()*3);
+ const drop=document.createElement("img");
+ drop.className="meatDrop";
+ drop.src="meat"+type+".png";
+ drop.alt="";
  const worldX=tamaevX+er.width*(.25+Math.random()*.5);
  drop.dataset.worldX=worldX;
+ const meatSize=er.width/2.2;
+ drop.style.width=meatSize+"px";
+ drop.style.height=(er.height/2.2)+"px";
  drop.style.left=(worldX-basementCameraOffset())+"px";
- drop.style.top=Math.max(0,world.clientHeight-(18+Math.random()*12))+"px";
+ drop.style.top=Math.max(0,world.clientHeight-er.height/2.2)+"px";
  $("projectiles").appendChild(drop);
  meatDrops.push(drop);
  setTimeout(()=>{drop.classList.add("fading");setTimeout(()=>{drop.remove();const i=meatDrops.indexOf(drop);if(i>=0)meatDrops.splice(i,1);},420);},5600);
