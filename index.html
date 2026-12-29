@@ -328,6 +328,7 @@ function updateStreetBattleObjects(){
  if(streetArrestEscapeActive){streetArrestEscapeX-=5.5;$("streetArrestEscape").style.left=(streetArrestEscapeX-offset)+"px";if(streetArrestEscapeX+ $("streetArrestEscape").offsetWidth<offset-20){streetArrestEscapeActive=false;$("streetArrestEscape").style.display="none";}}
 }
 function updateStreetBattle(){
+ if(streetArrestEscapeActive&&!streetBattleStarted){updateStreetBattleObjects();return;}
  if(!streetBattleStarted||streetRescueCutscene)return;
  const now=performance.now(),offset=basementCameraOffset();
  if(now-streetLaserLastShot>3100){streetLaserLastShot=now;const shooter=streetAshhabs[1];if(shooter&&shooter.hp>0)fireStreetLaser(shooter);}
@@ -372,15 +373,13 @@ function startArrestRescueCutscene(){
 let arrestDialogueIndex=0;
 const arrestDialogue=[
  {who:"arrest",text:"Спасибо, добрый молодец. Чем я могу быть тебе благодарен? Что тебе сделать такого?"},
- {who:"apostol",text:"У меня украл ёлку «РџСЂРёРІРµС». Кто это такой и где его найти???"},
- {who:"arrest",text:"Я… я не знаю, но теперь я свободен. Спасибо тебе!"},
- {who:"apostol",text:"Ладно. Мне пора."}
+ {who:"apostol",text:"У меня украл ёлку «РџСЂРёРІРµС». Кто это такой и где его найти???"}
 ];
 function showArrestDialogue(){
  const line=arrestDialogue[arrestDialogueIndex];$("chapterDialogue").style.display="block";$("chapterDialogue").textContent=line.text;$("chapterDialogue").className=line.who==="apostol"?"apostolLine":"guyLine";$("chapterScene").onclick=()=>{arrestDialogueIndex++;if(arrestDialogueIndex<arrestDialogue.length)showArrestDialogue();else finishArrestDialogue();};
 }
 function finishArrestDialogue(){
- $("chapterScene").onclick=null;$("chapterScene").style.display="none";world.style.display="block";$("chapterDialogue").style.display="none";$("chapterArrest").style.display="none";
+ $("chapterScene").onclick=null;$("chapterScene").style.display="none";world.style.display="block";$("chapterDialogue").style.display="none";$("chapterArrest").style.display="none";$("streetHostage").style.display="none";
  cutsceneActive=false;streetRescueCutscene=false;streetArrestNoBack=true;streetArrestEscapeActive=true;streetArrestEscapeX=world.clientWidth*3.38;
  const runner=$("streetArrestEscape");runner.style.display="block";runner.style.left=(streetArrestEscapeX-basementCameraOffset())+"px";runner.style.bottom="0";
  const cry=$("crySound");try{cry.currentTime=0;cry.play().catch(()=>{});}catch(e){}
