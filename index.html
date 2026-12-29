@@ -42,6 +42,13 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
 .meatDrop.fading{opacity:0;transition:opacity .4s ease}
 @keyframes meatToss{0%{translate:0 -24px;rotate:-25deg}65%{translate:0 4px;rotate:12deg}100%{translate:0 0;rotate:0deg}}
 #worldBg{position:absolute;inset:0;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+#streetSnow{position:absolute;inset:-12% 0 0;z-index:2;display:none;pointer-events:none;overflow:hidden;opacity:.62;background-image:radial-gradient(2px 2px at 18px 24px,rgba(255,255,255,.95) 98%,transparent),radial-gradient(1.5px 1.5px at 82px 67px,rgba(235,246,255,.9) 98%,transparent),radial-gradient(2.5px 2.5px at 145px 112px,rgba(255,255,255,.85) 98%,transparent),radial-gradient(1px 1px at 205px 38px,rgba(225,240,255,.9) 98%,transparent);background-size:230px 160px;animation:streetSnowFall 11s linear infinite}
+#streetSnow::after{content:"";position:absolute;inset:-20% 0 0;background-image:radial-gradient(3px 3px at 35px 48px,rgba(255,255,255,.9) 98%,transparent),radial-gradient(2px 2px at 125px 135px,rgba(230,242,255,.85) 98%,transparent),radial-gradient(1.5px 1.5px at 190px 82px,rgba(255,255,255,.9) 98%,transparent);background-size:270px 190px;animation:streetSnowFall 17s linear infinite;opacity:.8}
+@keyframes streetSnowFall{from{transform:translate3d(0,-8%,0)}to{transform:translate3d(-35px,110%,0)}}
+#world.snow-street1 #streetSnow{display:block;opacity:.72}
+#world.snow-street2 #streetSnow{display:block;opacity:.48}
+#world.snow-street3 #streetSnow{display:block;opacity:.88}
+#world.snow-street21 #streetSnow{display:block;opacity:.68}
 #streetHint{position:absolute;z-index:18;top:max(14px,env(safe-area-inset-top));right:3%;width:min(420px,48vw);color:#e11;font:bold clamp(14px,2vw,21px)/1.35 Arial,sans-serif;text-align:right;text-shadow:none;filter:none;opacity:1;pointer-events:none;display:none;white-space:pre-wrap}
 .streetBlock{position:absolute;z-index:4;display:none;bottom:34%;width:clamp(82px,13.8vw,132px);height:clamp(76px,17.5vh,112px);object-fit:fill;pointer-events:none}
 #streetToy{position:absolute;z-index:5;width:clamp(46px,6.2vw,76px);height:clamp(46px,6.2vw,76px);object-fit:contain;display:none;pointer-events:none;transform-origin:center;will-change:left,bottom,transform}
@@ -128,6 +135,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080808;fon
  <div id="streetPrompt"><span id="streetAction">ВЫЙТИ НА УЛИЦУ</span></div>
  <section id="world">
   <div id="worldBg"></div>
+  <div id="streetSnow" aria-hidden="true"></div>
   <div id="streetHint"></div>
   <img class="streetBlock" id="streetBrick1" src="brick.png" alt="">
   <img class="streetBlock" id="streetPrizeBlock" src="brick_p.png" alt="">
@@ -216,6 +224,7 @@ $("play").onclick=e=>{e.preventDefault();startDirectBasement()};tap.onclick=next
 $("jumpOutWindow").onclick=()=>{
  $("tamaevAftermath").style.display="none";
  $("worldBg").style.backgroundImage='url("street21.png")';
+ world.classList.remove("snow-street1","snow-street2","snow-street3","snow-street21");world.classList.add("snow-street21");
  $("worldBg").style.backgroundPosition="0px center";
  $("worldBg").style.backgroundSize="100% 100%";
  $("worldBg").style.backgroundRepeat="repeat-x";
@@ -240,6 +249,8 @@ function setApostolPosition(facing){
 }
 function renderWorld(){
  $("worldBg").style.backgroundImage='url("'+["street1.jpg","street2.jpg","street3.jpg"][loc]+'")';
+ world.classList.remove("snow-street1","snow-street2","snow-street3","snow-street21");
+ world.classList.add("snow-street"+(loc+1));
  setApostolPosition(held);
  if($("fist").style.display==="block")positionFist();
 }
