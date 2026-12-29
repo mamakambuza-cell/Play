@@ -319,8 +319,8 @@ function updateStreetPlatformPhysics(previousPos){
  if(basementStage!==7||!streetParkourBlocks.length)return;
  const playerX=basementCameraOffset()+world.clientWidth*.35,player=$("worldApostol"),pr=player.getBoundingClientRect(),half=pr.width*.32;
  const under=streetParkourBlocks.find(b=>playerX+half>b.x&&playerX-half<b.x+b.width);
- if(streetPlatformY>0){const current=streetParkourBlocks.find(b=>Math.abs(b.elevation-streetPlatformY)<2);if(!under||!current||under!==current){streetPlatformY=0;setApostolPosition(held||1);}}
- if(jumpStarted>0&&under){const required=under.elevation-streetPlatformY,t=(performance.now()-jumpStarted)/jumpDuration;if(t>.5&&jumpHeight<=required&&required>0){streetPlatformY=under.elevation;jumpHeight=0;jumpStarted=0;player.classList.remove("jumping");setApostolPosition(held||1);}}
+ if(streetPlatformY>0&&!under&&jumpStarted===0){streetPlatformY=0;setApostolPosition(held||1);}
+ if(jumpStarted>0&&under){const required=under.elevation-streetPlatformY,t=(performance.now()-jumpStarted)/jumpDuration;if(t>.5&&jumpHeight<=Math.max(0,required)){streetPlatformY=under.elevation;jumpHeight=0;jumpStarted=0;player.classList.remove("jumping");setApostolPosition(held||1);}}
 }
 function updateStreetParkour(){
  const off=basementCameraOffset();streetParkourBlocks.forEach(b=>b.el.style.left=(b.x-off)+"px");$("streetGuy").style.left=(streetGuyWorldX-off)+"px";
