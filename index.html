@@ -206,8 +206,8 @@ $("play").onclick=e=>{e.preventDefault();startDirectBasement()};tap.onclick=next
 $("jumpOutWindow").onclick=()=>{
  $("tamaevAftermath").style.display="none";
  $("worldBg").style.backgroundImage='url("street21.png")';
- $("worldBg").style.backgroundPosition="center";
- $("worldBg").style.backgroundSize="100% 100%";
+ $("worldBg").style.backgroundPosition="0% center";
+ $("worldBg").style.backgroundSize="285.714% 100%";
  $("worldBg").style.backgroundRepeat="no-repeat";
  $("tamaev").style.display="none";
  $("worldApostol").style.display="block";
@@ -216,13 +216,15 @@ $("jumpOutWindow").onclick=()=>{
  $("worldApostol").style.opacity="1";
  $("worldApostol").style.transform="translate3d(0,0,0) scaleX(1)";
  $("projectiles").innerHTML="";enemyShots=[];meatDrops.length=0;
- basementStage=7;held=0;
+ basementStage=7;pos=0;held=0;
+ $("controls").style.display="flex";
+ setApostolPosition(1);updateBasementCamera();
 };
 function enterStreet(){streetPrompt.classList.remove("show");intro.style.display="none";world.style.display="block";loc=0;pos=0;renderWorld()}
 $("streetAction").onclick=enterStreet;
 function setApostolPosition(facing){
  const a=$("worldApostol");
- const x=basementStage===6?world.clientWidth*.35:world.clientWidth*pos/100;
+ const x=(basementStage===6||basementStage===7)?world.clientWidth*.35:world.clientWidth*pos/100;
  a.style.left="0px";
  a.style.transform="translate3d("+x+"px,"+(-jumpHeight)+"px,0) scaleX("+(facing>0?-1:1)+")";
 }
@@ -248,7 +250,7 @@ function moveStep(){
  if(basementStage===2||basementStage===3){held=0;return;}
  if(basementStage===4){if(held>0){pos+=held*1.3;setApostolPosition(held);if(apostolFullyOutsideRightEdge()){held=0;basementStage=5;$("crates").style.display="block";crateHits=0;crateTopFalling=false;crateTopLanded=false;crateImpactResolved=false;showCrateHint();$("crateBottom").className="crate";$("crateTop").className="crate";$("crateTop").style.bottom="50%";const bg=$("worldBg");bg.style.backgroundColor="#111";bg.style.backgroundImage='url("./podval3.png?v=1.4.1")';bg.style.backgroundPosition="center";bg.style.backgroundSize="100% 100%";bg.style.backgroundRepeat="no-repeat";pos=0;setApostolPosition(1);}}return;}
  if(basementStage===5){if(held&&!dead){const old=pos;pos+=held*1.5;setApostolPosition(held);if(crateHits<6&&playerOverlapsSolidCrate()){pos=old;setApostolPosition(held);held=0;return;}if(crateHits>=6&&held>0&&apostolFullyOutsideRightEdge()){held=0;basementStage=6;pos=0;enterTamaevRoom();}}return;}
- if(basementStage===6){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);updateBasementCamera();}return;}
+ if(basementStage===6||basementStage===7){if(held&&!dead){pos=Math.max(0,Math.min(100,pos+held*1.15));setApostolPosition(held);updateBasementCamera();}return;}
  if(basementStage!==0)return;
  if(!held||$("forestCut").style.display==="block")return;
  const speed=loc===2?2.025:1.5;pos+=held*speed;
@@ -393,7 +395,7 @@ function attack(){
    enemy.classList.remove("hit");void enemy.offsetWidth;enemy.classList.add("hit");
    enemy.style.filter="brightness(0) saturate(100%) invert(14%) sepia(100%) saturate(7000%) hue-rotate(0deg) brightness(115%)";
    clearTimeout(enemy._hitFlashTimer);enemy._hitFlashTimer=setTimeout(()=>{enemy.classList.remove("hit");enemy.style.filter="";},220);
-   if(tamaevHealth===0){tamaevActive=false;enemyShots.forEach(p=>p.el.remove());enemyShots=[];enemy.style.display="none";showExplosion(tamaevX+enemy.offsetWidth*.3,world.clientHeight*.55);held=0;$("controls").style.display="none";setTimeout(()=>{$("tamaevAftermath").style.display="flex";},650);}
+   if(tamaevHealth===0){tamaevActive=false;enemyShots.forEach(p=>p.el.remove());enemyShots=[];enemy.style.display="none";showExplosion(tamaevX+enemy.offsetWidth*.3,world.clientHeight*.55);held=0;setTimeout(()=>{$("tamaevAftermath").style.display="flex";},650);}
   }
  }
  if(basementStage===5&&$("crates").style.display==="block"){const dir=held||($("worldApostol").style.transform.includes("-1")?1:-1);setTimeout(()=>hitCrate(dir>0?1:-1),180);}
