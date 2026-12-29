@@ -206,9 +206,9 @@ $("play").onclick=e=>{e.preventDefault();startDirectBasement()};tap.onclick=next
 $("jumpOutWindow").onclick=()=>{
  $("tamaevAftermath").style.display="none";
  $("worldBg").style.backgroundImage='url("street21.png")';
- $("worldBg").style.backgroundPosition="0% center";
- $("worldBg").style.backgroundSize="285.714% 100%";
- $("worldBg").style.backgroundRepeat="no-repeat";
+ $("worldBg").style.backgroundPosition="0px center";
+ $("worldBg").style.backgroundSize="100% 100%";
+ $("worldBg").style.backgroundRepeat="repeat-x";
  $("tamaev").style.display="none";
  $("worldApostol").style.display="block";
  $("worldApostol").style.bottom="0";
@@ -281,14 +281,22 @@ function enterTamaevRoom(){
  $("projectiles").innerHTML="";enemyShots=[];meatDrops.length=0;tamaevLastShot=performance.now()-3600;tamaevActive=true;
 }
 function basementCameraOffset(){
- const maxOffset=Math.max(0,world.clientWidth*(2.85714-1));
+ const sceneWidth=basementStage===7?world.clientWidth*3:world.clientWidth*2.85714;
+ const maxOffset=Math.max(0,sceneWidth-world.clientWidth);
  return maxOffset*Math.max(0,Math.min(100,pos))/100;
 }
 function updateBasementCamera(){
  // Игровые объекты используют координаты всей панорамы, а не только экрана.
  const bg=$("worldBg"),offset=basementCameraOffset();
- bg.style.backgroundSize="285.714% 100%";
- bg.style.backgroundPosition=pos+"% center";
+ if(basementStage===7){
+  bg.style.backgroundSize="100% 100%";
+  bg.style.backgroundRepeat="repeat-x";
+  bg.style.backgroundPosition=(-offset)+"px center";
+ }else{
+  bg.style.backgroundSize="285.714% 100%";
+  bg.style.backgroundRepeat="no-repeat";
+  bg.style.backgroundPosition=pos+"% center";
+ }
  const enemy=$("tamaev");
  if(enemy&&enemy.style.display!=="none")enemy.style.left=(tamaevX-offset)+"px";
 }
