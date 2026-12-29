@@ -189,7 +189,7 @@ let introIndex=0,started=false,busy=false,loc=0,pos=0,held=0,attackTimer=0,cutIn
 let blinkElapsed=0,blinkLast=performance.now(),blinkActive=false,blinkPenalty=0,guyLineIndex=0;
 let health=100,lastHealthTick=performance.now(),damageMark=0,crateHits=0,crateTopFalling=false,crateTopLanded=false,crateImpactResolved=false,crateHintTimer=0,dead=false;
 let jumpHeight=0,jumpStarted=0,jumpDuration=900,tamaevX=0,tamaevLastShot=0,enemyShots=[],tamaevActive=false,tamaevHealth=250,tamaevMoveDir=-1,tamaevMovePhase=0;
-let streetAshhabs=[],streetLaserShots=[],streetBattleStarted=false,streetArrestBubbleTimer=0,streetLaserLastShot=0,streetRescueCutscene=false,streetArrestEscapeActive=false,streetArrestNoBack=false,streetArrestEscapeX=0;
+let streetAshhabs=[],streetLaserShots=[],streetBattleStarted=false,streetArrestBubbleTimer=0,streetLaserLastShot=0,streetRescueCutscene=false,streetArrestEscapeActive=false,streetArrestNoBack=false,streetArrestEscapeX=0,streetLastPunchAt=0;
 function bubblePlace(el,person,side){
  const a=person.getBoundingClientRect(),g=$("game").getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
  const cx=a.left-g.left+a.width*.5;
@@ -311,7 +311,7 @@ function resetStreetObjects(){streetBlockWorldX=[world.clientWidth*.55,world.cli
 function updateStreetObjects(offset){["streetBrick1","streetPrizeBlock","streetBrick2","streetBrick3"].forEach((id,i)=>{$(id).style.left=(streetBlockWorldX[i]-offset)+"px";});if(streetToyActive&&!streetToyCollected){const toy=$("streetToy");toy.style.left=(streetToyX-offset)+"px";toy.style.bottom=(16+streetToyY/world.clientHeight*100)+"%";toy.style.transform="rotate("+streetToyRotation+"deg)";}}
 function startStreetHint(){const hint=$("streetHint"),message="подойдите к хуйне и попрыгайте головой от туда выпрыгнет цыалковский";hint.style.display="block";hint.textContent="";let i=0;if(window.streetHintTimer)clearInterval(window.streetHintTimer);window.streetHintTimer=setInterval(()=>{i++;hint.textContent=message.slice(0,i);if(i>=message.length){clearInterval(window.streetHintTimer);setTimeout(()=>{hint.style.display="none";},10000);}},65);}
 function setupStreetBattle(){
- streetAshhabs=[{id:"streetAshhabLeft",x:world.clientWidth*3.12,hp:3,kind:"snaryad"},{id:"streetAshhabTop",x:world.clientWidth*3.38,hp:3,kind:"laser"},{id:"streetAshhabRight",x:world.clientWidth*3.66,hp:3,kind:"snaryad"}];
+ streetAshhabs=[{id:"streetAshhabLeft",x:world.clientWidth*3.12,hp:250,kind:"snaryad"},{id:"streetAshhabTop",x:world.clientWidth*3.38,hp:250,kind:"laser"},{id:"streetAshhabRight",x:world.clientWidth*3.66,hp:250,kind:"snaryad"}];
  const hostage=$("streetHostage");hostage.src="arest1.png";hostage.style.display="block";hostage.style.left=(world.clientWidth*3.38)+"px";hostage.style.bottom="0";
  streetAshhabs.forEach((e,i)=>{const el=$(e.id);el.src="tamaev1.png";el.style.display="block";el.style.left=e.x+"px";el.style.bottom=(i===1?hostage.offsetHeight+"px":"0px");el.style.transform="scaleX(1)";});
  $("streetArrestBubble").style.display="block";streetBattleStarted=true;streetLaserLastShot=performance.now()+1200;
@@ -336,8 +336,8 @@ function updateStreetBattle(){
  if(streetArrestEscapeActive&&!streetBattleStarted){updateStreetBattleObjects();return;}
  if(!streetBattleStarted||streetRescueCutscene)return;
  const now=performance.now(),offset=basementCameraOffset();
- if(now-streetLaserLastShot>3100){streetLaserLastShot=now;const shooter=streetAshhabs[1];if(shooter&&shooter.hp>0){setStreetTamaevAttackPose(shooter);fireStreetLaser(shooter);}}
- if(!window.streetLowerShotTimer||now-window.streetLowerShotTimer>3600){window.streetLowerShotTimer=now;streetAshhabs.filter(e=>e.kind==="snaryad"&&e.hp>0).forEach(e=>{setStreetTamaevAttackPose(e);fireStreetTamaevShot(e);});}
+ if(now-streetLaserLastShot>2600){streetLaserLastShot=now;const shooter=streetAshhabs[1];if(shooter&&shooter.hp>0){setStreetTamaevAttackPose(shooter);fireStreetLaser(shooter);}}
+ if(!window.streetLowerShotTimer||now-window.streetLowerShotTimer>2900){window.streetLowerShotTimer=now;streetAshhabs.filter(e=>e.kind==="snaryad"&&e.hp>0).forEach(e=>{setStreetTamaevAttackPose(e);fireStreetTamaevShot(e);});}
  for(let i=streetLaserShots.length-1;i>=0;i--){
   const p=streetLaserShots[i];p.x+=p.vx;p.y+=p.vy;p.el.style.left=(p.x-offset)+"px";p.el.style.top=p.y+"px";
   const r=p.el.getBoundingClientRect(),player=playerDamageRect();
@@ -348,7 +348,7 @@ function updateStreetBattle(){
 }
 function fireStreetTamaevShot(enemy){
  const wr=world.getBoundingClientRect(),shooter=$(enemy.id),sr=shooter.getBoundingClientRect(),player=$("worldApostol").getBoundingClientRect(),offset=basementCameraOffset();
- const startX=offset+sr.left-wr.left+shooter.offsetWidth*.5,startY=sr.top-wr.top+sr.height*.46,targetX=offset+player.left-wr.left+player.width*.5,targetY=player.top-wr.top+player.height*.48,dx=targetX-startX,dy=targetY-startY,len=Math.max(1,Math.hypot(dx,dy)),speed=5.2;
+ const startX=offset+sr.left-wr.left+shooter.offsetWidth*.5,startY=sr.top-wr.top+sr.height*.46,targetX=offset+player.left-wr.left+player.width*.5,targetY=player.top-wr.top+player.height*.48,dx=targetX-startX,dy=targetY-startY,len=Math.max(1,Math.hypot(dx,dy)),speed=9.0;
  const shot=document.createElement("img");shot.className="enemyShot";shot.src="snaryad.png";$("projectiles").appendChild(shot);shot.style.left=(startX-offset)+"px";shot.style.top=startY+"px";streetLaserShots.push({el:shot,x:startX,y:startY,vx:dx/len*speed,vy:dy/len*speed});
  const audio=$("tamaevShotSound");if(audio){try{audio.currentTime=0;audio.play().catch(()=>{});}catch(e){}}
 }
@@ -368,10 +368,11 @@ function spawnStreetMeatDrop(enemy){
 }
 function hitStreetAshhab(){
  if(!streetBattleStarted||streetRescueCutscene)return;
- const player=$("worldApostol").getBoundingClientRect(),facing=held||(player.style.transform.includes("-1")?1:-1),reach={left:facing>0?player.right-player.width*.12:player.left-player.width*.75,right:facing>0?player.right+player.width*.95:player.left+player.width*.12,top:player.top+player.height*.22,bottom:player.bottom-player.height*.08};
+ const now=performance.now();if(now-streetLastPunchAt<155)return;streetLastPunchAt=now;
+ const player=$("worldApostol").getBoundingClientRect(),facing=held||(player.style.transform.includes("-1")?1:-1),reach={left:facing>0?player.right-player.width*.12:player.left-player.width*1.35,right:facing>0?player.right+player.width*1.55:player.left+player.width*.12,top:player.top+player.height*.08,bottom:player.bottom-player.height*.04};
  const target=streetAshhabs.filter(e=>e.hp>0).map(e=>({enemy:e,rect:$(e.id).getBoundingClientRect()})).filter(x=>rectsOverlap(reach,x.rect)).sort((a,b)=>Math.abs(a.rect.left-player.left)-Math.abs(b.rect.left-player.left))[0]?.enemy;
  if(!target)return;
- target.hp--;const el=$(target.id);el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit");el.style.filter="brightness(0) saturate(100%) invert(14%) sepia(100%) saturate(7000%) hue-rotate(0deg) brightness(115%)";clearTimeout(el._hitFlashTimer);el._hitFlashTimer=setTimeout(()=>{el.classList.remove("hit");el.style.filter="";},220);spawnStreetMeatDrop(target);
+ target.hp=Math.max(0,target.hp-25);const el=$(target.id);el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit");el.style.filter="brightness(0) saturate(100%) invert(14%) sepia(100%) saturate(7000%) hue-rotate(0deg) brightness(115%)";clearTimeout(el._hitFlashTimer);el._hitFlashTimer=setTimeout(()=>{el.classList.remove("hit");el.style.filter="";},220);spawnStreetMeatDrop(target);
  if(target.hp<=0){el.style.display="none";}
  if(streetAshhabs.every(e=>e.hp<=0)){startArrestRescueCutscene();}
 }
@@ -397,7 +398,7 @@ function showArrestDialogue(){
 }
 function finishArrestDialogue(){
  $("chapterScene").onclick=null;$("chapterScene").style.display="none";world.style.display="block";$("chapterDialogue").style.display="none";$("chapterArrest").style.display="none";$("streetHostage").style.display="none";
- cutsceneActive=false;streetRescueCutscene=false;streetArrestNoBack=true;streetArrestEscapeActive=true;streetArrestEscapeX=world.clientWidth*3.38;
+ cutsceneActive=false;streetRescueCutscene=false;streetArrestNoBack=true;streetArrestEscapeActive=true;streetArrestEscapeX=world.clientWidth*3.38;streetLaserShots.forEach(p=>p.el.remove());streetLaserShots=[];streetLastPunchAt=0;
  const runner=$("streetArrestEscape");runner.style.display="block";runner.style.left=(streetArrestEscapeX-basementCameraOffset())+"px";runner.style.bottom="0";
  const cry=$("crySound");try{cry.currentTime=0;cry.play().catch(()=>{});}catch(e){}
  $("controls").style.display="flex";held=0;
@@ -767,7 +768,7 @@ function advanceGuyDialogue(e){if(e&&e.target&&e.target.id==="goDeeper")return;g
 function playBlinkAnimation(){const o=$("blinkOverlay");o.style.display="block";o.className="closing";setTimeout(()=>{o.className="opening";setTimeout(()=>{o.style.display="none";o.className="";},140);},90);}
 function blinkNow(){if(!blinkActive)return;playBlinkAnimation();blinkElapsed=0;blinkPenalty=0;damageMark=0;blinkLast=performance.now();$("worldBg").style.filter="none";$("worldApostol").style.filter="none";updateBlinkHud();}
 function updateBlinkHud(){const remain=Math.max(0,20-blinkElapsed);$("blinkTimer").textContent=Math.ceil(remain)+" сек";$("blinkFill").style.width=(remain/20*100)+"%";$("blinkFill").style.background=blinkPenalty===0?"#eee":blinkPenalty===1?"#e7b34b":"#d33";}
-setInterval(()=>{if(!blinkActive||dead)return;const now=performance.now();blinkElapsed+=(now-blinkLast)/1000;blinkLast=now;blinkPenalty=blinkElapsed<20?0:1+Math.floor((blinkElapsed-20)/10);const blur=Math.min(18,blinkPenalty*2.2);$("worldBg").style.filter=blur?"blur("+blur+"px)":"none";$("worldApostol").style.filter=blur?"blur("+blur+"px)":"none";if(blinkElapsed>=30){const overdue=Math.floor((blinkElapsed-20)/10);if(overdue>damageMark){health=Math.max(0,health-8*(overdue-damageMark));damageMark=overdue;updateHealthHud();if(health<=0)die();}}if(now-lastHealthTick>=60000){const minutes=Math.floor((now-lastHealthTick)/60000);health=Math.min(100,health+3.5*minutes);lastHealthTick+=minutes*60000;updateHealthHud();}updateBlinkHud();},250);
+setInterval(()=>{if(!blinkActive||dead)return;const now=performance.now();if(basementStage===7&&(streetRescueCutscene||streetArrestEscapeActive)){blinkLast=now;return;}blinkElapsed+=(now-blinkLast)/1000;blinkLast=now;blinkPenalty=blinkElapsed<20?0:1+Math.floor((blinkElapsed-20)/10);const blur=Math.min(18,blinkPenalty*2.2);$("worldBg").style.filter=blur?"blur("+blur+"px)":"none";$("worldApostol").style.filter=blur?"blur("+blur+"px)":"none";if(blinkElapsed>=30){const overdue=Math.floor((blinkElapsed-20)/10);if(overdue>damageMark){health=Math.max(0,health-8*(overdue-damageMark));damageMark=overdue;updateHealthHud();if(health<=0)die();}}if(now-lastHealthTick>=60000){const minutes=Math.floor((now-lastHealthTick)/60000);health=Math.min(100,health+3.5*minutes);lastHealthTick+=minutes*60000;updateHealthHud();}updateBlinkHud();},250);
 function updateHealthHud(){$("healthFill").style.width=health+"%";$("healthValue").textContent=(Math.round(health*10)/10)+" / 100";$("healthFill").style.background=health<=25?"#e33":health<=50?"#e7b34b":"#55d46a";}
 function die(){if(dead)return;dead=true;held=0;blinkActive=false;$("deadScreen").style.display="flex";$("controls").style.pointerEvents="none";}
 $("restartGame").addEventListener("click",()=>location.reload());
